@@ -1,5 +1,5 @@
 import httpx
-from config import DEFAULT_OLLAMA_MODEL, LETTERS, OLLAMA_URL
+from config import DEFAULT_OLLAMA_MODEL, ENABLE_AI, LETTERS, OLLAMA_URL
 
 
 class MochiAIError(Exception):
@@ -12,6 +12,9 @@ def resolve_ollama_model(model: str | None = None) -> str:
 
 
 async def _call_ollama(messages: list[dict[str, str]], model: str, num_predict: int = 240, num_ctx: int = 2048) -> str:
+    if not ENABLE_AI or not OLLAMA_URL:
+        raise MochiAIError("Bản web miễn phí đã tắt chat AI.")
+
     payload = {
         "model": model,
         "messages": messages,
@@ -29,7 +32,7 @@ async def _call_ollama(messages: list[dict[str, str]], model: str, num_predict: 
     except httpx.TimeoutException:
         raise MochiAIError("Ollama phản hồi quá lâu. Bạn bấm 'Thử lại' sau vài giây nhé.")
     except httpx.RequestError:
-        raise MochiAIError("Chưa kết nối được Ollama (127.0.0.1:11434). Mở Ollama nếu muốn Bé Mochi giải thích bằng AI.")
+        raise MochiAIError("Chưa kết nối được máy chủ Ollama. Kiểm tra lại OLLAMA_URL nếu muốn bật AI.")
 
     if res.status_code != 200:
         if res.status_code == 404:
