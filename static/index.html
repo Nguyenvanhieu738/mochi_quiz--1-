@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sổ Tay Trắc Nghiệm • Bé Mochi</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="brand">
+      <div class="brand-avatar"><svg id="brand-mochi-svg" viewBox="0 0 64 64" width="30" height="30"></svg></div>
+      <div class="brand-meta">
+        <div class="brand-title" id="title-lbl">Sổ Tay Bé Mochi</div>
+        <div class="brand-sub"><span class="status-dot"></span> Ollama: __MODEL__</div>
+      </div>
+    </div>
+
+    <nav class="nav-seg">
+      <button class="nav-seg-btn active" id="tab-up" onclick="setTab('upload')">📂 Nhập đề</button>
+      <button class="nav-seg-btn" id="tab-qz" onclick="setTab('quiz')">📝 Làm bài</button>
+    </nav>
+
+    <div class="top-actions">
+      <button class="btn small" onclick="changeFontSize(-2)" title="Giảm cỡ chữ">A-</button>
+      <button class="btn small" onclick="changeFontSize(2)" title="Tăng cỡ chữ">A+</button>
+      <button class="btn small" id="sound-btn" onclick="toggleSound()" title="Bật/tắt âm thanh">🔊</button>
+      <button class="btn small" id="theme-btn" onclick="toggleTheme()" title="Chế độ Sáng / Tối">🌙 Tối</button>
+      <div class="dropdown">
+        <button class="btn small primary" onclick="toggleExportMenu(event)">📥 Xuất file ▾</button>
+        <div class="dropdown-menu" id="export-menu">
+          <button class="dropdown-item" onclick="closeExportMenu();exportPDF()">📕 Xuất PDF (A4 kèm Note)</button>
+          <button class="dropdown-item" onclick="closeExportMenu();exportFile('docx')">📘 Xuất Word (.docx)</button>
+          <button class="dropdown-item" onclick="closeExportMenu();exportFile('txt')">📄 Xuất văn bản (.txt)</button>
+          <button class="dropdown-item" onclick="closeExportMenu();exportLocalJson()">💾 Lưu gói ôn tập (.json)</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <!-- TAB 1: NHẬP ĐỀ -->
+    <section id="panel-up" class="upload-shell">
+      <div class="card notebook-card">
+        <h2 style="margin:0 0 12px;font-size:20px">🌸 Góc chuẩn bị đề trắc nghiệm</h2>
+        <div class="drop-zone" id="drop">
+          <div class="drop-emoji">📒</div>
+          <div style="font-weight:800;font-size:15.5px">Kéo thả hoặc bấm chọn file đề (.docx, .pdf có chữ, .txt, .json)</div>
+          <div style="color:var(--muted);font-size:13.2px;margin-top:5px">
+            Tự sửa lỗi dính chữ tiếng Việt • Lọc sạch tiêu đề chương/mục lục • Lấy đáp án ở dưới mỗi câu
+          </div>
+          <input type="file" id="file-in" accept=".docx,.pdf,.txt,.json" class="hidden" />
+        </div>
+
+        <div class="format-banner">
+          <strong>✨ Định dạng chuẩn:</strong> <code>Câu 1: ...</code> → <code>A. ...</code> <code>B. ...</code> <code>C. ...</code> <code>D. ...</code> → <strong><code>Đáp án: A</code></strong> (kèm dòng <code>Giải thích:</code> nếu có).
+        </div>
+
+        <div style="margin-bottom:14px;display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn primary" onclick="loadSample()">⚡ Dùng đề mẫu test ngay</button>
+        </div>
+
+        <label style="font-weight:800;display:block;margin-bottom:6px;font-size:14px">Hoặc dán trực tiếp nội dung đề vào sổ:</label>
+        <textarea id="paste-in" class="paste-area" rows="7" placeholder="Câu 1: ...&#10;A. ...&#10;B. ...&#10;C. ...&#10;D. ...&#10;Đáp án: A"></textarea>
+        <div style="margin-top:10px">
+          <button class="btn primary" onclick="parsePaste()">🚀 Nạp đề &amp; Bắt đầu ôn</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="font-weight:800;margin-bottom:10px;font-size:15px">🕘 Đề đã mở gần đây</div>
+        <div id="recent-decks" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: LÀM BÀI (BỐ CỤC 2 CỘT) -->
+    <section id="panel-qz" class="hidden">
+      <div class="quiz-grid-layout">
+        <!-- CỘT TRÁI: KHU VỰC LÀM BÀI -->
+        <div>
+          <div class="card toolbar-card no-print">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+              <div class="mode-switch">
+                <button class="mode-btn active" id="mode-single-btn" onclick="setMode('single')">1️⃣ Từng câu</button>
+                <button class="mode-btn" id="mode-batch-btn" onclick="setMode('batch')">📋 Nộp 1 thể</button>
+              </div>
+              <button class="btn small soft" onclick="shuffleQ()">🔀 Trộn câu</button>
+              <button class="btn small soft" onclick="shuffleOpts()">🎲 Trộn A–D</button>
+              <button class="btn small soft" onclick="retryWrong()">🔁 Ôn câu sai</button>
+              <button class="btn small soft" onclick="resetQuiz()">↺ Làm lại</button>
+            </div>
+            <button class="btn small active-ok" id="auto-exp-btn" onclick="toggleAutoExplain()">🍡 Mochi giải thích: BẬT</button>
+          </div>
+
+          <div class="progress-wrap no-print">
+            <div class="progress-head">
+              <span id="prog-text">Tiến độ: 0 / 0 câu</span>
+              <span id="prog-pct">0%</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+          </div>
+
+          <div id="quiz-area"></div>
+        </div>
+
+        <!-- CỘT PHẢI: BẢNG ĐIỀU KHIỂN MOCHI & LƯỚI SỐ CÂU -->
+        <aside class="sidebar-sticky no-print">
+          <div class="card mochi-desk-card">
+            <div class="mochi-stage">
+              <div class="mochi-mini-avatar" id="desk-mochi-avatar">
+                <svg id="desk-mochi-svg" viewBox="0 0 64 64" width="100%" height="100%"></svg>
+              </div>
+              <div class="mochi-status-speech" id="desk-mochi-speech">
+                Chào bạn! Cùng Bé Mochi cày đề thật vui nha 🌸
+              </div>
+            </div>
+
+            <div class="stat-grid">
+              <div class="stat-tile ok"><div class="stat-val" id="st-ok">0</div><div class="stat-lbl">✓ Đúng</div></div>
+              <div class="stat-tile bad"><div class="stat-val" id="st-bad">0</div><div class="stat-lbl">✗ Sai</div></div>
+              <div class="stat-tile fire"><div class="stat-val" id="st-streak">🔥 0</div><div class="stat-lbl">Chuỗi đúng</div></div>
+              <div class="stat-tile time"><div class="stat-val" id="st-time">00:00</div><div class="stat-lbl">⏱️ Thời gian</div></div>
+            </div>
+
+            <button class="btn small soft" style="width:100%;justify-content:center" onclick="toggleChat(true)">
+              💬 Hỏi Bé Mochi AI (Ollama)
+            </button>
+          </div>
+
+          <div class="card" style="padding:16px">
+            <div class="nav-panel-head">
+              <strong style="font-size:14.5px">🗂️ Danh sách câu</strong>
+              <input id="jump-in" class="jump-input" type="number" min="1" placeholder="Tới câu..." onkeydown="if(event.key==='Enter')jumpToQuestion()" />
+            </div>
+
+            <div class="filter-row">
+              <button class="filter-chip active" id="flt-all" onclick="setFilter('all')">Tất cả</button>
+              <button class="filter-chip" id="flt-todo" onclick="setFilter('todo')">Chưa làm</button>
+              <button class="filter-chip" id="flt-wrong" onclick="setFilter('wrong')">Sai</button>
+              <button class="filter-chip" id="flt-flag" onclick="setFilter('flag')">🚩 Cờ</button>
+            </div>
+
+            <div class="q-map" id="q-map"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <!-- BÉ MOCHI NỔI GÓC DƯỚI PHẢI (KÉO THẢ & CHAT OLLAMA) -->
+  <div class="mochi-fab-wrap no-print" id="mochi-wrap">
+    <div class="mochi-bubble" id="mochi-bubble" style="display:none"></div>
+    <div class="mochi-chat" id="mochi-chat">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+        <strong>🍡 Trò chuyện Bé Mochi</strong>
+        <div style="display:flex;gap:5px">
+          <button class="btn small" title="Xóa đoạn chat" onclick="clearChat()">🗑️</button>
+          <button class="btn small" onclick="toggleChat(false)">×</button>
+        </div>
+      </div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:8px">
+        <button class="btn small soft" onclick="sendChat('Giải thích ngắn gọn câu này giúp mình')">Giải thích</button>
+        <button class="btn small soft" onclick="sendChat('Gợi ý nhẹ hướng làm nhưng đừng lộ đáp án')">Gợi ý</button>
+        <button class="btn small soft" onclick="sendChat('Cho mình 1 mẹo nhớ nhanh câu này')">Mẹo nhớ</button>
+      </div>
+      <div class="chat-log" id="log"></div>
+      <div style="display:flex;gap:6px">
+        <input id="chat-in" class="chat-input" placeholder="Nhắn hỏi Bé Mochi..." onkeydown="if(event.key==='Enter')sendChat()" />
+        <button class="btn primary small" onclick="sendChat()">Gửi</button>
+      </div>
+    </div>
+    <button class="mochi-btn" id="mochi-btn" title="Kéo để di chuyển • Bấm để trò chuyện với Bé Mochi">
+      <svg id="mochi-svg" viewBox="0 0 64 64" width="100%" height="100%"></svg>
+    </button>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="/static/js/app.js"></script>
+  <canvas id="fx-canvas" class="no-print"></canvas>
+  <div id="fx-frost" class="no-print"></div>
+  <button class="amb-fab no-print" id="amb-fab" title="Không gian học (mưa, tuyết, nhạc)">🎧 Không gian</button>
+  <div class="amb-panel no-print" id="amb-panel">
+    <div class="amb-head"><span>🎧 Không gian học</span><button class="amb-x" id="amb-close" title="Đóng">✕</button></div>
+
+    <div class="amb-label">Cảnh nền</div>
+    <div class="amb-row" id="amb-scenes">
+      <button class="amb-chip" data-scene="off">Tắt</button>
+      <button class="amb-chip" data-scene="rain">🌧️ Mưa</button>
+      <button class="amb-chip" data-scene="snow">❄️ Tuyết</button>
+      <button class="amb-chip" data-scene="sakura">🌸 Anh đào</button>
+    </div>
+    <div class="amb-label"><span>Độ dày hạt</span><input type="range" id="amb-density" min="15" max="100" value="55" /></div>
+
+    <div class="amb-label">Âm thanh nền (tạo bằng code)</div>
+    <div class="amb-row" id="amb-sounds">
+      <button class="amb-chip" data-sound="off">Tắt</button>
+      <button class="amb-chip" data-sound="rain">🌧️ Tiếng mưa</button>
+      <button class="amb-chip" data-sound="wind">🌬️ Gió đông</button>
+      <button class="amb-chip" data-sound="both">Mưa + gió</button>
+    </div>
+    <div class="amb-label"><span>Âm lượng</span><input type="range" id="amb-vol" min="0" max="100" value="40" /></div>
+
+    <div class="amb-label">Màu con trỏ</div>
+    <div class="amb-row" id="amb-curs" style="align-items:center">
+      <button class="cur-dot" data-c="#e8668a" style="background:#e8668a" title="Hồng"></button>
+      <button class="cur-dot" data-c="#3b82f6" style="background:#3b82f6" title="Xanh dương"></button>
+      <button class="cur-dot" data-c="#8b5cf6" style="background:#8b5cf6" title="Tím"></button>
+      <button class="cur-dot" data-c="#22c55e" style="background:#22c55e" title="Xanh lá"></button>
+      <button class="cur-dot" data-c="#f97316" style="background:#f97316" title="Cam"></button>
+      <button class="cur-dot" data-c="#222222" style="background:#222222" title="Đen"></button>
+      <button class="cur-dot" data-c="#ffffff" style="background:#ffffff" title="Trắng"></button>
+      <input type="color" id="amb-cur" value="#e8668a" title="Chọn màu bất kỳ" />
+    </div>
+
+    <div class="amb-label">Nhạc Spotify</div>
+    <input class="amb-url" id="amb-url" placeholder="Dán link playlist / album / bài hát Spotify" />
+    <div class="amb-row">
+      <button class="amb-chip" id="amb-load">▶ Nạp</button>
+      <button class="amb-chip" id="amb-clear">Gỡ nhạc</button>
+    </div>
+    <div class="amb-row" style="margin-top:8px" id="amb-presets">
+      <button class="amb-chip" data-url="https://open.spotify.com/playlist/37i9dQZF1DWWQRwui0ExPn">Lofi Beats</button>
+      <button class="amb-chip" data-url="https://open.spotify.com/playlist/37i9dQZF1DX4sWSpwq3LiO">Peaceful Piano</button>
+      <button class="amb-chip" data-url="https://open.spotify.com/playlist/37i9dQZF1DX8Uebhn9wzrS">Chill Lofi</button>
+    </div>
+    <div class="amb-msg" id="amb-msg">Cần Internet. Đăng nhập Spotify trên trình duyệt để nghe bài đầy đủ.</div>
+    <div id="amb-spotify-box"></div>
+  </div>
+  <script src="/static/js/ambience.js"></script>
+  <button class="amb-fab no-print" id="gm-fab" style="left:78px" title="Game: Bảo vệ Trái Đất">🚀</button>
+  <div id="gm" class="no-print">
+    <div id="gm-hud"><div id="gm-q"></div><div id="gm-bar"><i id="gm-barfill"></i></div></div>
+    <button id="gm-exit">✕ Thoát</button>
+    <div id="gm-earth">🌍</div>
+    <div id="gm-field"></div>
+    <div id="gm-stat"></div>
+    <div id="gm-over"></div>
+  </div>
+  <script src="/static/js/space-game.js"></script>
+  <button class="amb-fab no-print" id="gh-fab" style="left:182px" title="Trò chơi ôn tập">🎮 Game</button>
+  <div id="gh" class="no-print">
+    <div id="gh-top"><span id="gh-title"></span><span><button class="gm-btn alt" id="gh-menu">☰ Menu</button> <button class="gm-btn alt" id="gh-exit">✕ Thoát</button></span></div>
+    <div id="gh-body"></div>
+  </div>
+  <script src="/static/js/game-hub.js"></script>
+  <script src="/static/js/cursor.js"></script>
+</body>
+</html>
