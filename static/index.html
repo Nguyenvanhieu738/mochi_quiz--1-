@@ -5,11 +5,493 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Sổ Tay Trắc Nghiệm • Bé Mochi</title>
   <link rel="stylesheet" href="/static/css/style.css" />
+  <style id="mochi-25d-theme">
+    :root {
+      --bg-cream: #fdf7ee;
+      --dot-color: #e9dac5;
+      --paper: #fffdf9;
+      --paper-border: #eadbc8;
+      --paper-depth: #e5d2bc;
+      --cocoa: #4a372d;
+      --cocoa-soft: #856d60;
+      --pink: #f27993;
+      --pink-deep: #d95b78;
+      --pink-soft: #ffeef2;
+      --matcha: #86c596;
+      --matcha-deep: #62a674;
+      --matcha-bg: #edf7ef;
+      --matcha-border: #cde5d2;
+      --butter: #fff3d6;
+      --jelly-ease: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    [data-theme="dark"] {
+      --bg-cream: #221d1a;
+      --dot-color: #362e29;
+      --paper: #2d2622;
+      --paper-border: #443933;
+      --paper-depth: #1b1614;
+      --cocoa: #f6ebe1;
+      --cocoa-soft: #bfa99b;
+      --pink: #ec7590;
+      --pink-deep: #b84b65;
+      --pink-soft: #3f2b30;
+      --matcha: #6fb280;
+      --matcha-deep: #4c865b;
+      --matcha-bg: #243328;
+      --matcha-border: #374f3e;
+      --butter: #3d3325;
+    }
+
+    body {
+      background-color: var(--bg-cream) !important;
+      background-image: radial-gradient(var(--dot-color) 1.6px, transparent 1.6px) !important;
+      background-size: 22px 22px !important;
+      color: var(--cocoa) !important;
+    }
+
+    /* Gọn khoảng đệm trên/dưới để lộ Đề đã mở gần đây và không bị nút nổi che */
+    .page-shell {
+      padding-top: 14px !important;
+      padding-bottom: 92px !important;
+    }
+
+    /* TOPBAR 2.5D */
+    .topbar {
+      background: rgba(255, 253, 249, 0.92) !important;
+      backdrop-filter: blur(10px);
+      border-bottom: 2px solid var(--paper-border) !important;
+      box-shadow: 0 4px 16px rgba(110, 79, 58, 0.06) !important;
+    }
+    [data-theme="dark"] .topbar {
+      background: rgba(45, 38, 34, 0.92) !important;
+    }
+
+    .brand-avatar {
+      background: var(--pink-soft) !important;
+      border: 2px solid #f6c2ce !important;
+      box-shadow: 0 3px 0 #e9b2bf !important;
+      border-radius: 50% !important;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .brand-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scale(1.08);
+    }
+    .brand-title {
+      color: var(--cocoa) !important;
+      font-weight: 800 !important;
+    }
+    .brand-sub {
+      display: none !important;
+    }
+
+    /* NAV TABS KIỂU SỔ TAY */
+    .nav-seg {
+      background: var(--bg-cream) !important;
+      border: 2px solid var(--paper-border) !important;
+      border-radius: 16px !important;
+      padding: 4px !important;
+      box-shadow: inset 0 2px 4px rgba(120, 88, 64, 0.06) !important;
+    }
+    .nav-seg-btn {
+      border-radius: 12px !important;
+      font-weight: 700 !important;
+      color: var(--cocoa-soft) !important;
+      transition: transform 0.22s var(--jelly-ease), box-shadow 0.18s ease, background 0.18s ease !important;
+    }
+    .nav-seg-btn.active {
+      background: var(--pink-soft) !important;
+      color: var(--cocoa) !important;
+      border: 1.5px solid #f4b8c6 !important;
+      box-shadow: 0 3px 0 #e6a3b3 !important;
+    }
+
+    /* NÚT BẤM 2.5D MỀM NHƯ THẠCH */
+    .btn, .mode-btn, .filter-chip, .amb-fab, .amb-chip {
+      border-radius: 14px !important;
+      border: 2px solid var(--paper-border) !important;
+      background: var(--paper) !important;
+      color: var(--cocoa) !important;
+      font-weight: 700 !important;
+      box-shadow: 0 4px 0 var(--paper-depth), 0 6px 12px rgba(110, 79, 58, 0.06) !important;
+      transition: transform 0.2s var(--jelly-ease), box-shadow 0.15s ease !important;
+    }
+    .btn:hover, .mode-btn:hover, .filter-chip:hover, .amb-fab:hover {
+      transform: translateY(-2px) scale(1.02);
+    }
+    .btn:active, .mode-btn:active, .filter-chip:active, .amb-fab:active {
+      transform: translateY(2px) scale(0.97, 0.94) !important;
+      box-shadow: 0 1px 0 var(--paper-depth) !important;
+    }
+
+    .btn.primary {
+      background: linear-gradient(180deg, #ff93aa 0%, var(--pink) 100%) !important;
+      border-color: var(--pink-deep) !important;
+      color: #ffffff !important;
+      box-shadow: 0 4px 0 var(--pink-deep), 0 8px 16px rgba(217, 91, 120, 0.22) !important;
+    }
+    .btn.primary:active {
+      box-shadow: 0 1px 0 var(--pink-deep) !important;
+    }
+
+    .btn.matcha-btn {
+      background: linear-gradient(180deg, #9ad4a8 0%, var(--matcha) 100%) !important;
+      border-color: var(--matcha-deep) !important;
+      color: #ffffff !important;
+      box-shadow: 0 4px 0 var(--matcha-deep), 0 8px 16px rgba(98, 166, 116, 0.24) !important;
+    }
+    .btn.matcha-btn:active {
+      box-shadow: 0 1px 0 var(--matcha-deep) !important;
+    }
+
+    .btn.soft {
+      background: var(--pink-soft) !important;
+      border-color: #f3c6d1 !important;
+      box-shadow: 0 3px 0 #e6b4c0 !important;
+    }
+
+    .mode-btn.active, .filter-chip.active, .btn.active-ok {
+      background: var(--matcha-bg) !important;
+      border-color: var(--matcha) !important;
+      color: #2f6b3f !important;
+      box-shadow: 0 3px 0 var(--matcha-border) !important;
+    }
+    [data-theme="dark"] .mode-btn.active,
+    [data-theme="dark"] .filter-chip.active,
+    [data-theme="dark"] .btn.active-ok {
+      color: #a8e6b8 !important;
+    }
+
+    /* THẺ GIẤY XẾP CHỒNG 2.5D — THU GỌN PADDING */
+    .card {
+      background: var(--paper) !important;
+      border: 2px solid var(--paper-border) !important;
+      border-radius: 22px !important;
+      box-shadow: 0 5px 0 var(--paper-depth), 0 12px 24px rgba(120, 88, 64, 0.08) !important;
+      position: relative;
+      padding: 16px 18px !important;
+    }
+    .notebook-card::before {
+      content: "";
+      position: absolute;
+      inset: 5px -4px -5px 4px;
+      border-radius: 22px;
+      background: var(--paper);
+      border: 2px solid var(--paper-border);
+      z-index: -1;
+      opacity: 0.72;
+      pointer-events: none;
+    }
+
+    /* BỐ CỤC 2 CỘT TAB NHẬP ĐỀ GỌN NHẸ */
+    .upload-shell {
+      max-width: 1140px !important;
+      margin: 0 auto !important;
+    }
+    .upload-grid-2col {
+      display: grid;
+      grid-template-columns: minmax(0, 1.38fr) minmax(300px, 0.92fr);
+      gap: 18px;
+      align-items: stretch;
+      margin-bottom: 14px;
+    }
+
+    /* THẺ MATCHA SOẠN ĐỀ AI + BÉ MOCHI LÓ ĐẦU */
+    .ai-matcha-wrap {
+      position: relative;
+      padding-top: 38px;
+      display: flex;
+      flex-direction: column;
+    }
+    .peeking-mochi-img {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 102px;
+      height: auto;
+      z-index: 3;
+      pointer-events: none;
+      filter: drop-shadow(0 5px 7px rgba(110, 79, 58, 0.16));
+      animation: mochi-peek-bob 3.2s ease-in-out infinite;
+    }
+    @keyframes mochi-peek-bob {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50% { transform: translateX(-50%) translateY(-4px); }
+    }
+
+    .ai-matcha-card {
+      flex: 1;
+      background: var(--matcha-bg) !important;
+      border: 2px solid var(--matcha-border) !important;
+      box-shadow: 0 5px 0 #b7d7be, 0 12px 24px rgba(74, 128, 88, 0.11) !important;
+      padding: 18px 18px 16px !important;
+    }
+    [data-theme="dark"] .ai-matcha-card {
+      box-shadow: 0 5px 0 #1b281f, 0 12px 24px rgba(0, 0, 0, 0.25) !important;
+    }
+
+    .ai-drop-box {
+      border: 2px dashed var(--matcha) !important;
+      background: rgba(255, 255, 255, 0.68);
+      border-radius: 16px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.2s var(--jelly-ease), background 0.2s ease;
+    }
+    [data-theme="dark"] .ai-drop-box {
+      background: rgba(255, 255, 255, 0.04);
+    }
+    .ai-drop-box:hover {
+      transform: scale(1.015);
+      background: rgba(255, 255, 255, 0.92);
+    }
+
+    /* KHUNG KÉO THẢ & Ô DÁN ĐỀ THU GỌN */
+    .drop-zone {
+      background: var(--pink-soft) !important;
+      border: 2px dashed #ebb3c1 !important;
+      border-radius: 16px !important;
+      padding: 14px 16px !important;
+      margin-bottom: 10px !important;
+      transition: transform 0.22s var(--jelly-ease) !important;
+    }
+    .drop-zone:hover {
+      transform: scale(1.01);
+    }
+    .drop-emoji {
+      font-size: 26px !important;
+      margin-bottom: 4px !important;
+    }
+
+    .format-banner {
+      background: var(--butter) !important;
+      border: 1.5px solid #edd9a8 !important;
+      border-radius: 12px !important;
+      color: var(--cocoa) !important;
+      padding: 8px 12px !important;
+      font-size: 12.8px !important;
+      margin-bottom: 10px !important;
+    }
+
+    .paste-area {
+      background-color: var(--paper) !important;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 21px,
+        rgba(218, 198, 174, 0.45) 22px
+      ) !important;
+      line-height: 22px !important;
+      font-size: 13.5px !important;
+      padding: 8px 12px !important;
+      border: 2px solid var(--paper-border) !important;
+      border-radius: 14px !important;
+      color: var(--cocoa) !important;
+      box-shadow: inset 0 2px 6px rgba(120, 88, 64, 0.05) !important;
+      resize: vertical;
+    }
+    .paste-area:focus {
+      outline: none !important;
+      border-color: var(--pink) !important;
+    }
+
+    /* THẺ ĐỀ GẦN ĐÂY GỌN */
+    .recent-card {
+      padding: 12px 18px !important;
+    }
+
+    /* MÀN HÌNH LÀM BÀI 2.5D */
+    .progress-track {
+      height: 14px !important;
+      border-radius: 999px !important;
+      background: var(--paper-border) !important;
+      border: 2px solid var(--paper-depth) !important;
+      overflow: hidden;
+    }
+    .progress-fill {
+      background: linear-gradient(90deg, #9ad4a8, var(--matcha-deep)) !important;
+      border-radius: 999px !important;
+    }
+
+    .mochi-mini-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .stat-tile {
+      border-radius: 16px !important;
+      border: 2px solid var(--paper-border) !important;
+      box-shadow: 0 4px 0 var(--paper-depth) !important;
+    }
+    .stat-tile.ok {
+      background: var(--matcha-bg) !important;
+      border-color: var(--matcha-border) !important;
+      box-shadow: 0 4px 0 #b7d7be !important;
+    }
+    .stat-tile.bad {
+      background: var(--pink-soft) !important;
+      border-color: #f4c6d1 !important;
+      box-shadow: 0 4px 0 #e6b4c0 !important;
+    }
+    .stat-tile.fire {
+      background: var(--butter) !important;
+      border-color: #edd7a3 !important;
+      box-shadow: 0 4px 0 #dec387 !important;
+    }
+
+    .amb-panel {
+      background: var(--paper) !important;
+      border: 2px solid var(--paper-border) !important;
+      border-radius: 22px !important;
+      box-shadow: 0 8px 0 var(--paper-depth), 0 18px 34px rgba(90, 62, 44, 0.16) !important;
+    }
+
+    .floating-actions {
+      position: fixed;
+      left: 16px;
+      bottom: 16px;
+      z-index: 95;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      max-width: calc(100vw - 32px);
+    }
+    .floating-actions .amb-fab {
+      position: static;
+      width: auto;
+      min-height: 48px;
+      padding: 0 14px;
+      border-radius: 24px;
+      font-size: 14px;
+      font-weight: 800;
+      flex: 0 0 auto;
+    }
+    .floating-actions #gm-fab {
+      display: block !important;
+    }
+
+    /* Chữ luôn sắc nét khi hover (không mờ/nhòe/giảm độ đậm) */
+    .card, .card:hover,
+    .notebook-card, .notebook-card:hover,
+    .ai-matcha-card, .ai-matcha-card:hover,
+    .drop-zone, .drop-zone:hover,
+    .format-banner, .format-banner:hover,
+    .recent-card, .recent-card:hover,
+    .btn, .btn:hover,
+    .nav-seg-btn, .nav-seg-btn:hover,
+    .mode-btn, .mode-btn:hover,
+    .filter-chip, .filter-chip:hover,
+    #recent-decks *, #recent-decks *:hover {
+      filter: none !important;
+      -webkit-filter: none !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      opacity: 1 !important;
+      text-shadow: none !important;
+    }
+
+    /* BÉ MOCHI ÔM BÚT CHÌ 2.5D NỔI GÓC DƯỚI PHẢI */
+    #mochi-wrap {
+      perspective: 700px;
+    }
+    #mochi-btn {
+      width: 98px !important;
+      height: 98px !important;
+      padding: 0 !important;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
+      transition: transform 0.25s var(--jelly-ease), filter 0.2s ease !important;
+      transform-origin: center bottom;
+      will-change: transform;
+      touch-action: none;
+    }
+    #mochi-btn .mochi-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+      user-select: none;
+      filter: drop-shadow(0 10px 14px rgba(110, 79, 58, 0.24));
+    }
+    #mochi-btn:hover {
+      animation: mochi-jelly-hover 0.65s ease;
+    }
+    #mochi-btn.is-dragging {
+      transition: none !important;
+      cursor: grabbing !important;
+    }
+    #mochi-btn.is-dragging .mochi-img {
+      filter: drop-shadow(0 18px 20px rgba(217, 91, 120, 0.32));
+    }
+    #mochi-btn.is-landing {
+      animation: mochi-jelly-land 0.62s cubic-bezier(0.28, 0.84, 0.42, 1);
+    }
+    #mochi-btn.is-spinning .mochi-img {
+      animation: mochi-spin-3d 0.85s cubic-bezier(0.34, 1.4, 0.64, 1);
+    }
+
+    .mochi-bubble {
+      background: var(--paper) !important;
+      color: var(--cocoa) !important;
+      border: 2px solid var(--paper-border) !important;
+      border-radius: 18px !important;
+      box-shadow: 0 4px 0 var(--paper-depth), 0 8px 18px rgba(110, 79, 58, 0.12) !important;
+      font-weight: 700 !important;
+    }
+
+    @keyframes mochi-jelly-hover {
+      0%   { transform: scale(1, 1); }
+      30%  { transform: scale(1.12, 0.88); }
+      55%  { transform: scale(0.94, 1.08); }
+      75%  { transform: scale(1.04, 0.96); }
+      100% { transform: scale(1, 1); }
+    }
+    @keyframes mochi-jelly-land {
+      0%   { transform: scale(0.92, 1.12) translateY(-6px); }
+      35%  { transform: scale(1.18, 0.82) translateY(2px); }
+      60%  { transform: scale(0.93, 1.08) translateY(-2px); }
+      80%  { transform: scale(1.04, 0.97) translateY(0); }
+      100% { transform: scale(1, 1) translateY(0); }
+    }
+    @keyframes mochi-spin-3d {
+      0%   { transform: rotateY(0deg) scale(1, 1); }
+      25%  { transform: rotateY(90deg) scale(0.9, 1.12) translateY(-6px); }
+      50%  { transform: rotateY(180deg) scale(1.08, 0.92) translateY(-8px); }
+      75%  { transform: rotateY(270deg) scale(0.95, 1.06) translateY(-4px); }
+      100% { transform: rotateY(360deg) scale(1, 1) translateY(0); }
+    }
+
+    @media (max-width: 920px) {
+      .upload-grid-2col {
+        grid-template-columns: 1fr;
+      }
+      #mochi-btn {
+        width: 80px !important;
+        height: 80px !important;
+      }
+    }
+  </style>
 </head>
 <body>
   <header class="topbar no-print">
     <div class="brand">
-      <div class="brand-avatar"><svg id="brand-mochi-svg" viewBox="0 0 64 64" width="30" height="30"></svg></div>
+      <div class="brand-avatar">
+        <img src="/static/img/mochi-avatar.png" alt="Bé Mochi" />
+        <svg id="brand-mochi-svg" class="hidden" viewBox="0 0 64 64"></svg>
+      </div>
       <div class="brand-meta">
         <div class="brand-title" id="title-lbl">Sổ Tay Bé Mochi</div>
         <div class="brand-sub"><span class="status-dot"></span> AI: __MODEL__</div>
@@ -39,84 +521,96 @@
   </header>
 
   <main class="page-shell">
-    <!-- TAB 1: NHẬP ĐỀ -->
+    <!-- TAB 1: NHẬP ĐỀ (GỌN ĐỂ LỘ ĐỀ ĐÃ MỞ GẦN ĐÂY) -->
     <section id="panel-up" class="upload-shell">
-      <div class="card notebook-card">
-        <h2 style="margin:0 0 12px;font-size:20px">🌸 Góc chuẩn bị đề trắc nghiệm</h2>
-        <div class="drop-zone" id="drop">
-          <div class="drop-emoji">📒</div>
-          <div style="font-weight:800;font-size:15.5px">Kéo thả hoặc bấm chọn file đề (.docx, .pdf có chữ, .txt, .json)</div>
-          <div style="color:var(--muted);font-size:13.2px;margin-top:5px">
-            Tự sửa lỗi dính chữ tiếng Việt • Lọc sạch tiêu đề chương/mục lục • Lấy đáp án ở dưới mỗi câu
+      <div class="upload-grid-2col">
+        <!-- CỘT TRÁI: NHẬP FILE ĐỀ & DÁN ĐỀ -->
+        <div class="card notebook-card">
+          <h2 style="margin:0 0 10px;font-size:18px">🌸 Góc chuẩn bị đề trắc nghiệm</h2>
+          <div class="drop-zone" id="drop">
+            <div class="drop-emoji">📒</div>
+            <div style="font-weight:800;font-size:14.5px">Kéo thả hoặc bấm chọn file đề (.docx, .pdf có chữ, .txt, .json)</div>
+            <div style="color:var(--cocoa-soft);font-size:12.5px;margin-top:3px">
+              Tự sửa lỗi dính chữ tiếng Việt • Lọc sạch tiêu đề chương/mục lục • Lấy đáp án ở dưới mỗi câu
+            </div>
+            <input type="file" id="file-in" accept=".docx,.pdf,.txt,.json" class="hidden" />
           </div>
-          <input type="file" id="file-in" accept=".docx,.pdf,.txt,.json" class="hidden" />
+
+          <div class="format-banner">
+            <strong>✨ Định dạng chuẩn:</strong> <code>Câu 1: ...</code> → <code>A. ...</code> <code>B. ...</code> <code>C. ...</code> <code>D. ...</code> → <strong><code>Đáp án: A</code></strong> (kèm <code>Giải thích:</code> nếu có).
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+            <label style="font-weight:800;font-size:13.5px;margin:0">Hoặc dán trực tiếp nội dung đề vào sổ:</label>
+            <button class="btn small soft" onclick="loadSample()">⚡ Dùng đề mẫu test ngay</button>
+          </div>
+
+          <textarea id="paste-in" class="paste-area" rows="4" placeholder="Câu 1: ...&#10;A. ...  B. ...  C. ...  D. ...&#10;Đáp án: A"></textarea>
+          <div style="margin-top:10px">
+            <button class="btn primary" onclick="parsePaste()">🚀 Nạp đề &amp; Bắt đầu ôn</button>
+          </div>
         </div>
 
-        <div class="format-banner">
-          <strong>✨ Định dạng chuẩn:</strong> <code>Câu 1: ...</code> → <code>A. ...</code> <code>B. ...</code> <code>C. ...</code> <code>D. ...</code> → <strong><code>Đáp án: A</code></strong> (kèm dòng <code>Giải thích:</code> nếu có).
-        </div>
+        <!-- CỘT PHẢI: BÉ MOCHI TỰ SOẠN ĐỀ TỪ GIÁO TRÌNH -->
+        <div class="ai-matcha-wrap">
+          <img class="peeking-mochi-img" src="/static/img/mochi-peek.png" alt="Bé Mochi ló đầu" />
+          <div class="card ai-matcha-card">
+            <h2 style="margin:0 0 4px;font-size:17.5px">🍡 Bé Mochi tự soạn đề từ giáo trình</h2>
+            <div style="color:var(--cocoa-soft);font-size:12.8px;margin-bottom:10px">
+              Đọc file trực tiếp trên máy bạn (hỗ trợ cả file nặng) rồi nhờ Bé Mochi ra câu hỏi kèm giải thích~
+            </div>
 
-        <div style="margin-bottom:14px;display:flex;gap:8px;flex-wrap:wrap">
-          <button class="btn primary" onclick="loadSample()">⚡ Dùng đề mẫu test ngay</button>
-        </div>
+            <div class="ai-drop-box" onclick="document.getElementById('ai-file-in').click()">
+              <div style="font-size:22px;margin-bottom:2px">📗</div>
+              <div style="font-weight:800;font-size:13.5px">Chọn file giáo trình (.docx, .pdf, .txt)</div>
+              <div style="font-size:11.8px;color:var(--cocoa-soft);margin-top:2px">Đọc siêu nhanh ngay trên trình duyệt, không lo lỗi giới hạn dung lượng</div>
+              <input type="file" id="ai-file-in" accept=".docx,.pdf,.txt" class="hidden" onchange="extractTextbookFile(this)" />
+            </div>
 
-        <label style="font-weight:800;display:block;margin-bottom:6px;font-size:14px">Hoặc dán trực tiếp nội dung đề vào sổ:</label>
-        <textarea id="paste-in" class="paste-area" rows="7" placeholder="Câu 1: ...&#10;A. ...&#10;B. ...&#10;C. ...&#10;D. ...&#10;Đáp án: A"></textarea>
-        <div style="margin-top:10px">
-          <button class="btn primary" onclick="parsePaste()">🚀 Nạp đề &amp; Bắt đầu ôn</button>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px">
+              <label style="font-size:12.8px;font-weight:700">
+                Số câu:
+                <select id="ai-num-q" class="btn small" style="padding:3px 7px;margin-left:3px">
+                  <option value="5">5 câu</option>
+                  <option value="10" selected>10 câu</option>
+                  <option value="15">15 câu</option>
+                </select>
+              </label>
+              <label style="font-size:12.8px;font-weight:700">
+                Độ khó:
+                <select id="ai-diff" class="btn small" style="padding:3px 7px;margin-left:3px">
+                  <option value="dễ">Dễ</option>
+                  <option value="trung bình" selected>Trung bình</option>
+                  <option value="khó">Khó</option>
+                </select>
+              </label>
+            </div>
+
+            <textarea id="ai-source-in" class="paste-area" rows="3" placeholder="Hoặc dán trực tiếp đoạn lý thuyết, slide, ghi chép bài học vào đây..."></textarea>
+
+            <div style="margin-top:10px;display:flex;flex-direction:column;gap:6px">
+              <button class="btn matcha-btn" id="ai-gen-btn" type="button" style="width:100%;justify-content:center" onclick="generateQuizFromTextbook()">
+                ✨ Nhờ Bé Mochi soạn đề
+              </button>
+              <span id="ai-gen-status" style="font-size:12.5px;color:var(--cocoa-soft);line-height:1.35"></span>
+            </div>
+          </div>
         </div>
       </div>
 
-      <!-- SOẠN ĐỀ TỰ ĐỘNG TỪ GIÁO TRÌNH -->
-      <div class="card notebook-card">
-        <h2 style="margin:0 0 6px;font-size:19px">✨ Bé Mochi tự soạn đề từ giáo trình (AI)</h2>
-        <div style="color:var(--muted);font-size:13.5px;margin-bottom:12px">
-          Chưa có sẵn file trắc nghiệm? Chọn file Word/PDF bài giảng hoặc dán đoạn lý thuyết vào đây để Bé Mochi tự ra câu hỏi kèm giải thích.
+      <!-- ĐỀ ĐÃ MỞ GẦN ĐÂY -->
+      <div class="card recent-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap">
+          <div style="font-weight:800;font-size:14.5px">🕘 Đề đã mở gần đây</div>
+          <button class="btn small" type="button" onclick="clearRecentDecks()">🗑️ Xóa tất cả</button>
         </div>
-
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
-          <button class="btn soft small" type="button" onclick="document.getElementById('ai-file-in').click()">
-            📄 Chọn file giáo trình (.docx, .pdf, .txt)
-          </button>
-          <input type="file" id="ai-file-in" accept=".docx,.pdf,.txt" class="hidden" onchange="extractTextbookFile(this)" />
-          <label style="font-size:13.5px;font-weight:700">
-            Số câu:
-            <select id="ai-num-q" class="btn small" style="padding:4px 8px">
-              <option value="5">5 câu</option>
-              <option value="10" selected>10 câu</option>
-              <option value="15">15 câu</option>
-            </select>
-          </label>
-          <label style="font-size:13.5px;font-weight:700">
-            Độ khó:
-            <select id="ai-diff" class="btn small" style="padding:4px 8px">
-              <option value="dễ">Dễ</option>
-              <option value="trung bình" selected>Trung bình</option>
-              <option value="khó">Khó</option>
-            </select>
-          </label>
-        </div>
-
-        <textarea id="ai-source-in" class="paste-area" rows="6" placeholder="Dán nội dung giáo trình, slide hoặc ghi chép bài học vào đây (hoặc bấm nút chọn file ở trên)..."></textarea>
-
-        <div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-          <button class="btn primary" id="ai-gen-btn" type="button" onclick="generateQuizFromTextbook()">
-            🍡 Nhờ Bé Mochi soạn đề
-          </button>
-          <span id="ai-gen-status" style="font-size:13.5px;color:var(--muted)"></span>
-        </div>
-      </div>
-
-      <div class="card">
-        <div style="font-weight:800;margin-bottom:10px;font-size:15px">🕘 Đề đã mở gần đây</div>
         <div id="recent-decks" style="display:flex;gap:8px;flex-wrap:wrap"></div>
       </div>
     </section>
 
-    <!-- TAB 2: LÀM BÀI (BỐ CỤC 2 CỘT) -->
+    <!-- TAB 2: LÀM BÀI -->
     <section id="panel-qz" class="hidden">
       <div class="quiz-grid-layout">
-        <!-- CỘT TRÁI: KHU VỰC LÀM BÀI -->
         <div>
           <div class="card toolbar-card no-print">
             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
@@ -143,12 +637,12 @@
           <div id="quiz-area"></div>
         </div>
 
-        <!-- CỘT PHẢI: BẢNG ĐIỀU KHIỂN MOCHI & LƯỚI SỐ CÂU -->
         <aside class="sidebar-sticky no-print">
           <div class="card mochi-desk-card">
             <div class="mochi-stage">
               <div class="mochi-mini-avatar" id="desk-mochi-avatar">
-                <svg id="desk-mochi-svg" viewBox="0 0 64 64" width="100%" height="100%"></svg>
+                <img src="/static/img/mochi-avatar.png" alt="Bé Mochi" />
+                <svg id="desk-mochi-svg" class="hidden" viewBox="0 0 64 64"></svg>
               </div>
               <div class="mochi-status-speech" id="desk-mochi-speech">
                 Chào bạn! Cùng Bé Mochi cày đề thật vui nha 🌸
@@ -187,7 +681,7 @@
     </section>
   </main>
 
-  <!-- BÉ MOCHI NỔI GÓC DƯỚI PHẢI -->
+  <!-- BÉ MOCHI ÔM BÚT CHÌ NỔI GÓC DƯỚI PHẢI -->
   <div class="mochi-fab-wrap no-print" id="mochi-wrap">
     <div class="mochi-bubble" id="mochi-bubble" style="display:none"></div>
     <div class="mochi-chat" id="mochi-chat">
@@ -209,8 +703,9 @@
         <button class="btn primary small" onclick="sendChat()">Gửi</button>
       </div>
     </div>
-    <button class="mochi-btn" id="mochi-btn" title="Kéo để di chuyển • Bấm để trò chuyện với Bé Mochi">
-      <svg id="mochi-svg" viewBox="0 0 64 64" width="100%" height="100%"></svg>
+    <button class="mochi-btn" id="mochi-btn" title="Kéo để di chuyển • Nhấp đúp để xoay • Bấm để trò chuyện với Bé Mochi">
+      <img class="mochi-img" src="/static/img/mochi-pencil.png" alt="Bé Mochi ôm bút chì" />
+      <svg id="mochi-svg" class="hidden" viewBox="0 0 64 64"></svg>
     </button>
   </div>
 
@@ -219,7 +714,11 @@
   <script src="/static/js/app.js"></script>
   <canvas id="fx-canvas" class="no-print"></canvas>
   <div id="fx-frost" class="no-print"></div>
-  <button class="amb-fab no-print" id="amb-fab" title="Không gian học (mưa, tuyết, nhạc)">🎧 Không gian</button>
+  <div class="floating-actions no-print">
+    <button class="amb-fab" id="amb-fab" title="Không gian học (mưa, tuyết, nhạc)">🎧 Không gian</button>
+    <button class="amb-fab" id="gm-fab" title="Game: Bảo vệ Trái Đất">🚀</button>
+    <button class="amb-fab" id="gh-fab" title="Trò chơi ôn tập">🎮 Game</button>
+  </div>
   <div class="amb-panel no-print" id="amb-panel">
     <div class="amb-head"><span>🎧 Không gian học</span><button class="amb-x" id="amb-close" title="Đóng">✕</button></div>
 
@@ -268,7 +767,6 @@
     <div id="amb-spotify-box"></div>
   </div>
   <script src="/static/js/ambience.js"></script>
-  <button class="amb-fab no-print" id="gm-fab" style="left:78px" title="Game: Bảo vệ Trái Đất">🚀</button>
   <div id="gm" class="no-print">
     <div id="gm-hud"><div id="gm-q"></div><div id="gm-bar"><i id="gm-barfill"></i></div></div>
     <button id="gm-exit">✕ Thoát</button>
@@ -278,7 +776,6 @@
     <div id="gm-over"></div>
   </div>
   <script src="/static/js/space-game.js"></script>
-  <button class="amb-fab no-print" id="gh-fab" style="left:182px" title="Trò chơi ôn tập">🎮 Game</button>
   <div id="gh" class="no-print">
     <div id="gh-top"><span id="gh-title"></span><span><button class="gm-btn alt" id="gh-menu">☰ Menu</button> <button class="gm-btn alt" id="gh-exit">✕ Thoát</button></span></div>
     <div id="gh-body"></div>
@@ -287,94 +784,343 @@
   <script src="/static/js/cursor.js"></script>
 
   <script>
+    /* 1. TRÌNH ĐỌC FILE GIÁO TRÌNH NÂNG CẤP (ĐỌC NGAY TRÊN TRÌNH DUYỆT — KHÔNG GIỚI HẠN 4.5MB / KHÔNG TIMEOUT) */
+    function loadExternalScript(src) {
+      return new Promise((resolve, reject) => {
+        if (document.querySelector(`script[src="${src}"]`)) return resolve();
+        const s = document.createElement("script");
+        s.src = src;
+        s.onload = resolve;
+        s.onerror = () => reject(new Error("Không tải được thư viện đọc file."));
+        document.head.appendChild(s);
+      });
+    }
+
+    async function readDocxInBrowser(file) {
+      await loadExternalScript("https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js");
+      if (!window.mammoth) throw new Error("Mammoth chưa sẵn sàng.");
+      const arrayBuffer = await file.arrayBuffer();
+      const result = await window.mammoth.extractRawText({ arrayBuffer });
+      return (result.value || "").trim();
+    }
+
+    async function readPdfInBrowser(file, onProgress) {
+      await loadExternalScript("https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js");
+      if (!window.pdfjsLib) throw new Error("PDF.js chưa sẵn sàng.");
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
+
+      const arrayBuffer = await file.arrayBuffer();
+      const pdf = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      const maxChars = 25000;
+      let combined = "";
+
+      for (let p = 1; p <= pdf.numPages; p++) {
+        if (onProgress) onProgress(p, pdf.numPages);
+        const page = await pdf.getPage(p);
+        const content = await page.getTextContent();
+        const pageText = content.items.map((it) => it.str || "").join(" ").replace(/\s+/g, " ").trim();
+        if (pageText) combined += pageText + "\n\n";
+        if (combined.length >= maxChars) break;
+      }
+      return combined.trim();
+    }
+
     async function extractTextbookFile(input) {
       const file = input.files && input.files[0];
       if (!file) return;
-      const status = document.getElementById('ai-gen-status');
-      const box = document.getElementById('ai-source-in');
-      status.style.color = 'var(--muted)';
-      status.textContent = '📖 Đang đọc chữ từ file giáo trình...';
+      const status = document.getElementById("ai-gen-status");
+      const box = document.getElementById("ai-source-in");
+      const ext = (file.name.split(".").pop() || "").toLowerCase();
+
+      status.style.color = "var(--cocoa-soft)";
+      status.textContent = `📖 Đang đọc "${file.name}" trực tiếp trên máy bạn...`;
+
       try {
-        const fd = new FormData();
-        fd.append('file', file);
-        const res = await fetch('/api/parse-file', { method: 'POST', body: fd });
-        const data = await res.json();
-        if (!res.ok || !data.ok) {
-          throw new Error(data.error || 'Không đọc được file này.');
+        let text = "";
+        if (ext === "txt") {
+          text = (await file.text()).trim();
+        } else if (ext === "docx") {
+          try {
+            text = await readDocxInBrowser(file);
+          } catch (_) {
+            text = await fallbackServerParse(file);
+          }
+        } else if (ext === "pdf") {
+          try {
+            text = await readPdfInBrowser(file, (cur, total) => {
+              status.textContent = `📖 Đang đọc PDF trang ${cur}/${total} trên máy bạn...`;
+            });
+          } catch (_) {
+            text = await fallbackServerParse(file);
+          }
+        } else {
+          throw new Error("Chỉ hỗ trợ file .docx, .pdf hoặc .txt nhé.");
         }
-        const text = (data.raw_text || '').trim();
+
         if (!text) {
-          throw new Error(data.warning || 'File không có lớp chữ (có thể là PDF dạng ảnh scan).');
+          throw new Error("Không tìm thấy chữ trong file (có thể đây là PDF dạng ảnh scan). Bạn hãy copy chữ dán vào ô nhé.");
         }
+
         box.value = text;
-        const note = text.length > 15000 ? ' (Bé Mochi sẽ ưu tiên 15.000 ký tự đầu)' : '';
-        status.style.color = '#15803d';
-        status.textContent = `✓ Đã đọc xong "${file.name}" (${text.length.toLocaleString('vi-VN')} ký tự)${note}. Bấm nút bên dưới để soạn đề!`;
+        const note = text.length > 15000 ? " (Bé Mochi sẽ ưu tiên 15.000 ký tự đầu)" : "";
+        status.style.color = "#15803d";
+        status.textContent = `✓ Đã đọc xong "${file.name}" (${text.length.toLocaleString("vi-VN")} ký tự)${note}. Bấm nút trên để soạn đề!`;
       } catch (err) {
-        status.style.color = '#b91c1c';
-        status.textContent = '⚠️ ' + (err.message || 'Lỗi đọc file.');
+        status.style.color = "#b91c1c";
+        status.textContent = "⚠️ " + (err.message || "Không đọc được file này.");
       } finally {
-        input.value = '';
+        input.value = "";
       }
     }
 
+    async function fallbackServerParse(file) {
+      if (file.size > 4.2 * 1024 * 1024) {
+        throw new Error("File lớn hơn 4.2 MB và trình duyệt bị chặn tải thư viện đọc cục bộ. Bạn mở bằng Chrome/Safari hoặc dán chữ trực tiếp nhé.");
+      }
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await fetch("/api/parse-file", { method: "POST", body: fd });
+      const raw = await res.text();
+      let data = {};
+      try { data = JSON.parse(raw); } catch (_) {
+        throw new Error("Máy chủ xử lý quá lâu. Bạn thử copy chữ dán trực tiếp vào ô nhé.");
+      }
+      if (!res.ok || !data.ok) throw new Error(data.error || "Không đọc được file này.");
+      return (data.raw_text || "").trim();
+    }
+
     async function generateQuizFromTextbook() {
-      const box = document.getElementById('ai-source-in');
-      const status = document.getElementById('ai-gen-status');
-      const btn = document.getElementById('ai-gen-btn');
-      const text = (box.value || '').trim();
+      const box = document.getElementById("ai-source-in");
+      const status = document.getElementById("ai-gen-status");
+      const btn = document.getElementById("ai-gen-btn");
+      const text = (box.value || "").trim();
       if (text.length < 80) {
-        status.style.color = '#b91c1c';
-        status.textContent = '⚠️ Hãy dán ít nhất một đoạn lý thuyết (trên 80 ký tự) hoặc chọn file giáo trình trước nhé.';
+        status.style.color = "#b91c1c";
+        status.textContent = "⚠️ Hãy dán ít nhất một đoạn lý thuyết (trên 80 ký tự) hoặc chọn file giáo trình trước nhé.";
         return;
       }
 
-      const numQuestions = parseInt(document.getElementById('ai-num-q').value, 10) || 10;
-      const difficulty = document.getElementById('ai-diff').value || 'trung bình';
+      const numQuestions = parseInt(document.getElementById("ai-num-q").value, 10) || 10;
+      const difficulty = document.getElementById("ai-diff").value || "trung bình";
 
       btn.disabled = true;
       const oldLabel = btn.textContent;
-      btn.textContent = '⏳ Đang soạn đề...';
-      status.style.color = 'var(--muted)';
-      status.textContent = '🍡 Bé Mochi đang đọc giáo trình và soạn câu hỏi, đợi khoảng 5–15 giây nha...';
+      btn.textContent = "⏳ Mochi đang soạn đề...";
+      status.style.color = "var(--cocoa-soft)";
+      status.textContent = "🍡 Bé Mochi đang đọc bài giảng và viết câu hỏi, đợi khoảng 5–15 giây nha...";
 
       try {
-        const res = await fetch('/api/generate-quiz', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ text, num_questions: numQuestions, difficulty }),
+        const res = await fetch("/api/generate-quiz", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: text.slice(0, 15000), num_questions: numQuestions, difficulty }),
         });
-        const data = await res.json();
+        const raw = await res.text();
+        let data = {};
+        try { data = JSON.parse(raw); } catch (_) {
+          throw new Error("Máy chủ phản hồi chậm. Bạn thử chọn 5–10 câu rồi bấm lại nhé.");
+        }
         if (!res.ok || !data.ok || !Array.isArray(data.questions) || !data.questions.length) {
-          throw new Error(data.error || 'Chưa tạo được câu hỏi, bạn thử lại nhé.');
+          throw new Error(data.error || "Chưa tạo được câu hỏi, bạn thử lại nhé.");
         }
 
-        const letters = ['A', 'B', 'C', 'D'];
-        const clean = (s) => String(s || '').replace(/\s+/g, ' ').trim();
+        const letters = ["A", "B", "C", "D"];
+        const clean = (s) => String(s || "").replace(/\s+/g, " ").trim();
         const formatted = data.questions.map((q, idx) => {
-          const opts = (q.options || []).slice(0, 4).map((o, i) => `${letters[i]}. ${clean(o)}`).join('\n');
+          const opts = (q.options || []).slice(0, 4).map((o, i) => `${letters[i]}. ${clean(o)}`).join("\n");
           const ans = letters[Math.max(0, Math.min(3, Number(q.answer_index) || 0))];
           const exp = clean(q.explanation);
-          return `Câu ${idx + 1}: ${clean(q.prompt)}\n${opts}\nĐáp án: ${ans}${exp ? `\nGiải thích: ${exp}` : ''}`;
-        }).join('\n\n');
+          return `Câu ${idx + 1}: ${clean(q.prompt)}\n${opts}\nĐáp án: ${ans}${exp ? `\nGiải thích: ${exp}` : ""}`;
+        }).join("\n\n");
 
-        const pasteEl = document.getElementById('paste-in');
+        const pasteEl = document.getElementById("paste-in");
         if (pasteEl) pasteEl.value = formatted;
 
-        status.style.color = '#15803d';
-        status.textContent = `✓ Đã soạn xong ${data.questions.length} câu!${data.warning ? ' ' + data.warning : ''}`;
+        status.style.color = "#15803d";
+        status.textContent = `✓ Đã soạn xong ${data.questions.length} câu!${data.warning ? " " + data.warning : ""}`;
 
-        if (typeof parsePaste === 'function') {
+        if (typeof parsePaste === "function") {
           await parsePaste();
         }
       } catch (err) {
-        status.style.color = '#b91c1c';
-        status.textContent = '⚠️ ' + (err.message || 'Lỗi kết nối tới Bé Mochi.');
+        status.style.color = "#b91c1c";
+        status.textContent = "⚠️ " + (err.message || "Lỗi kết nối tới Bé Mochi.");
       } finally {
         btn.disabled = false;
         btn.textContent = oldLabel;
       }
     }
+
+    /* 2. XÓA TỪNG ĐỀ & XÓA TẤT CẢ LỊCH SỬ ĐỀ GẦN ĐÂY */
+    (function () {
+      const container = document.getElementById("recent-decks");
+      if (!container) return;
+
+      function findRecentKey() {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (!k) continue;
+          if (/recent|history|deck/i.test(k)) {
+            try {
+              const val = JSON.parse(localStorage.getItem(k) || "null");
+              if (Array.isArray(val)) return k;
+            } catch (_) {}
+          }
+        }
+        return null;
+      }
+
+      window.clearRecentDecks = function () {
+        const k = findRecentKey();
+        if (k) localStorage.removeItem(k);
+        container.innerHTML = '<span style="color:var(--cocoa-soft);font-size:13px">Chưa có đề nào gần đây.</span>';
+        if (typeof showToast === "function") showToast("Đã xóa lịch sử đề gần đây.");
+      };
+
+      const observer = new MutationObserver(() => {
+        const k = findRecentKey();
+        if (!k) return;
+        container.querySelectorAll("button, a, .recent-item").forEach((el) => {
+          if (el.dataset.hasDel) return;
+          el.dataset.hasDel = "1";
+          const x = document.createElement("span");
+          x.textContent = " ×";
+          x.title = "Xóa đề này";
+          x.style.cssText = "margin-left:6px;cursor:pointer;font-weight:800;opacity:.75";
+          x.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            ev.preventDefault();
+            const list = JSON.parse(localStorage.getItem(k) || "[]");
+            const idx = Array.from(container.children).indexOf(el);
+            const label = (el.textContent || "").replace(" ×", "").trim();
+            const next = list.filter((item, i) => {
+              const title = typeof item === "string" ? item : ((item && (item.title || item.name)) || "");
+              return title !== label && i !== idx;
+            });
+            localStorage.setItem(k, JSON.stringify(next));
+            el.remove();
+            if (!container.children.length) {
+              container.innerHTML = '<span style="color:var(--cocoa-soft);font-size:13px">Chưa có đề nào gần đây.</span>';
+            }
+          });
+          el.appendChild(x);
+        });
+      });
+
+      observer.observe(container, { childList: true, subtree: true });
+    })();
+
+    /* 3. TƯƠNG TÁC THẠCH MỀM, KÉO THẢ & XOAY 360° CHO BÉ MOCHI */
+    (function () {
+      const btn = document.getElementById("mochi-btn");
+      const bubble = document.getElementById("mochi-bubble");
+      if (!btn) return;
+
+      const dragLines = [
+        "Á á kéo nhẹ thôi nha~ 🍡",
+        "Ủa đưa Mochi đi đâu zậy?!",
+        "Chóng mặt quáaa 😵‍💫",
+        "Ơ kìa, đang ôm bút mà~ ✏️",
+        "Weee~ bay lên nào! ✨"
+      ];
+      const landLines = [
+        "Phù, hạ cánh an toàn~ 🌸",
+        "Đặt ở đây ấm ghê á!",
+        "Hết chóng mặt rùi, học tiếp nha~"
+      ];
+      const spinLines = [
+        "Xoay một vòng lấy hên nè~ ✨",
+        "Mochi múa một điệu cổ vũ bạn!",
+        "Ú òa~ 🍡"
+      ];
+
+      let bubbleTimer = null;
+      function sayMochi(text, ms = 2200) {
+        if (!bubble) return;
+        bubble.textContent = text;
+        bubble.style.display = "block";
+        clearTimeout(bubbleTimer);
+        bubbleTimer = setTimeout(() => {
+          bubble.style.display = "none";
+        }, ms);
+      }
+
+      function triggerSpin(withText = false) {
+        btn.classList.remove("is-spinning");
+        void btn.offsetWidth;
+        btn.classList.add("is-spinning");
+        if (withText) {
+          sayMochi(spinLines[Math.floor(Math.random() * spinLines.length)], 2000);
+        }
+        setTimeout(() => btn.classList.remove("is-spinning"), 900);
+      }
+
+      let pointerDown = false;
+      let moved = false;
+      let lastX = 0, lastY = 0, startX = 0, startY = 0, totalDist = 0;
+
+      btn.addEventListener("pointerdown", (e) => {
+        pointerDown = true;
+        moved = false;
+        startX = lastX = e.clientX;
+        startY = lastY = e.clientY;
+        totalDist = 0;
+        btn.classList.remove("is-landing");
+        btn.style.transform = "scale(1.1, 0.9)";
+      });
+
+      window.addEventListener("pointermove", (e) => {
+        if (!pointerDown) return;
+        const dx = e.clientX - lastX;
+        const dy = e.clientY - lastY;
+        const distFromStart = Math.hypot(e.clientX - startX, e.clientY - startY);
+        totalDist += Math.hypot(dx, dy);
+        lastX = e.clientX;
+        lastY = e.clientY;
+
+        if (distFromStart > 8) {
+          if (!moved) {
+            moved = true;
+            btn.classList.add("is-dragging");
+            sayMochi(dragLines[Math.floor(Math.random() * dragLines.length)], 3000);
+          }
+          const tilt = Math.max(-28, Math.min(28, dx * 1.4));
+          const speed = Math.min(0.18, Math.hypot(dx, dy) * 0.008);
+          btn.style.transform = `rotate(${tilt}deg) scale(${(1 + speed).toFixed(2)}, ${(1 - speed * 0.7).toFixed(2)})`;
+        }
+      });
+
+      window.addEventListener("pointerup", () => {
+        if (!pointerDown) return;
+        pointerDown = false;
+        btn.style.transform = "";
+
+        if (moved) {
+          btn.classList.remove("is-dragging");
+          btn.classList.add("is-landing");
+          setTimeout(() => btn.classList.remove("is-landing"), 650);
+
+          if (totalDist > 380) {
+            triggerSpin(false);
+            sayMochi("Ui chao xoay mòng mòng luôn á~ 😵‍💫", 2400);
+          } else {
+            sayMochi(landLines[Math.floor(Math.random() * landLines.length)], 2000);
+          }
+        }
+      });
+
+      btn.addEventListener("dblclick", (e) => {
+        e.stopPropagation();
+        triggerSpin(true);
+      });
+
+      setInterval(() => {
+        if (!pointerDown && !document.hidden) {
+          triggerSpin(false);
+        }
+      }, 25000);
+    })();
   </script>
 </body>
 </html>
