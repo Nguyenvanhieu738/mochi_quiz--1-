@@ -1,7 +1,8 @@
 import os
 
-OLLAMA_URL = os.getenv("OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/")
-DEFAULT_OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "qwen2.5:3b")
+ENABLE_AI = os.getenv("ENABLE_AI", "0").strip().lower() in ("1", "true", "yes", "on")
+OLLAMA_URL = os.getenv("OLLAMA_URL", "").strip().rstrip("/")
+DEFAULT_OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "qwen2.5:3b").strip() or "qwen2.5:3b"
 
 LETTERS = ["A", "B", "C", "D"]
 TAG_LABELS = {"note": "Ghi nhớ", "tip": "Mẹo hay", "trap": "Hay nhầm"}
