@@ -1,44 +1,61 @@
-import httpx
+import asyncio
 import json
-import uuid 
-from config import ENABLE_AI, GEMINI_API_KEY, GEMINI_MODEL, LETTERS
+import uuid
+import httpx
+from config import (
+    ENABLE_AI,
+    GEMINI_API_KEY,
+    GEMINI_FALLBACK_MODELS,
+    GEMINI_MODEL,
+    LETTERS,
+)
+
+RETRYABLE = {429, 500, 502, 503, 504}
 
 
 class MochiAIError(Exception):
     pass
 
 
-async def _call_gemini(
-    sys_prompt: str,
-    contents: list[dict],
-    max_tokens: int = 350,
-) -> str:
+async def _post_gemini(payload: dict, timeout: float = 30.0, attempts_per_model: int = 2) -> dict:
+    """Gọi Gemini, tự thử lại khi quá tải và chuyển sang model dự phòng."""
+    models = [GEMINI_MODEL] + [m for m in GEMINI_FALLBACK_MODELS if m != GEMINI_MODEL]
+    last_error = "Không rõ lỗi."
+    for model in models:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+        for attempt in range(attempts_per_model):
+            try:
+                async with httpx.AsyncClient(timeout=timeout) as client:
+                    res = await client.post(url, params={"key": GEMINI_API_KEY}, json=payload)
+            except httpx.TimeoutException:
+                last_error = "Bé Mochi phản hồi hơi lâu, bạn thử gửi lại nhé."
+                continue
+            except httpx.RequestError:
+                last_error = "Không kết nối được tới Gemini API."
+                continue
+
+            if res.status_code == 200:
+                return res.json()
+            if res.status_code in RETRYABLE:
+                last_error = "Máy chủ AI đang quá tải, bạn thử lại sau ít phút nhé."
+                await asyncio.sleep(1.0 * (attempt + 1))
+                continue
+            raise MochiAIError(f"Lỗi Gemini API ({res.status_code}): {res.text[:200]}")
+    raise MochiAIError(last_error)
+
+
+async def _call_gemini(sys_prompt: str, contents: list[dict], max_tokens: int = 350) -> str:
     if not ENABLE_AI:
         raise MochiAIError("AI đang bị tắt (ENABLE_AI=0).")
     if not GEMINI_API_KEY:
         raise MochiAIError("Chưa cấu hình GEMINI_API_KEY trên Vercel.")
 
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent"
     payload = {
         "system_instruction": {"parts": [{"text": sys_prompt}]},
         "contents": contents,
-        "generationConfig": {
-            "temperature": 0.4,
-            "maxOutputTokens": max_tokens,
-        },
+        "generationConfig": {"temperature": 0.4, "maxOutputTokens": max_tokens},
     }
-    try:
-        async with httpx.AsyncClient(timeout=30.0) as client:
-            res = await client.post(url, params={"key": GEMINI_API_KEY}, json=payload)
-    except httpx.TimeoutException:
-        raise MochiAIError("Bé Mochi phản hồi hơi lâu, bạn thử gửi lại nhé.")
-    except httpx.RequestError:
-        raise MochiAIError("Không kết nối được tới Gemini API.")
-
-    if res.status_code != 200:
-        raise MochiAIError(f"Lỗi Gemini API ({res.status_code}): {res.text[:200]}")
-
-    data = res.json()
+    data = await _post_gemini(payload)
     candidates = data.get("candidates") or []
     parts = ((candidates[0].get("content") or {}).get("parts") or []) if candidates else []
     reply = "".join(p.get("text", "") for p in parts).strip()
@@ -108,6 +125,7 @@ async def explain_question_ollama(
     contents = [{"role": "user", "parts": [{"text": user_msg}]}]
     return await _call_gemini(sys_prompt, contents, max_tokens=250)
 
+
 async def generate_quiz_from_text_gemini(
     source_text: str,
     num_questions: int = 10,
@@ -122,7 +140,6 @@ async def generate_quiz_from_text_gemini(
     if len(clean_text) < 80:
         raise MochiAIError("Nội dung giáo trình quá ngắn để soạn câu hỏi.")
 
-    # Cắt tối đa 15.000 ký tự để AI tập trung và không bị timeout trên Vercel
     trimmed_text = clean_text[:15000]
     count = max(3, min(15, int(num_questions)))
 
@@ -140,7 +157,6 @@ async def generate_quiz_from_text_gemini(
         f"{trimmed_text}"
     )
 
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent"
     payload = {
         "system_instruction": {"parts": [{"text": sys_prompt}]},
         "contents": [{"role": "user", "parts": [{"text": user_msg}]}],
@@ -150,18 +166,8 @@ async def generate_quiz_from_text_gemini(
             "responseMimeType": "application/json",
         },
     }
-    try:
-        async with httpx.AsyncClient(timeout=45.0) as client:
-            res = await client.post(url, params={"key": GEMINI_API_KEY}, json=payload)
-    except httpx.TimeoutException:
-        raise MochiAIError("Tài liệu hơi dài khiến AI xử lý lâu. Bạn thử giảm số câu (5–10 câu) nhé.")
-    except httpx.RequestError:
-        raise MochiAIError("Không kết nối được tới Gemini API.")
+    data = await _post_gemini(payload, timeout=45.0, attempts_per_model=1)
 
-    if res.status_code != 200:
-        raise MochiAIError(f"Lỗi Gemini API ({res.status_code}): {res.text[:200]}")
-
-    data = res.json()
     candidates = data.get("candidates") or []
     parts = ((candidates[0].get("content") or {}).get("parts") or []) if candidates else []
     raw_json = "".join(p.get("text", "") for p in parts).strip()
