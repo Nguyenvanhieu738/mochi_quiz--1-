@@ -1,8 +1,11 @@
 import os
 
-ENABLE_AI = os.getenv("ENABLE_AI", "0").strip().lower() in ("1", "true", "yes", "on")
-OLLAMA_URL = os.getenv("OLLAMA_URL", "").strip().rstrip("/")
-DEFAULT_OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "qwen2.5:3b").strip() or "qwen2.5:3b"
+ENABLE_AI = os.getenv("ENABLE_AI", "1").strip().lower() in ("1", "true", "yes", "on")
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash"
+
+OLLAMA_URL = os.getenv("OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/")
+DEFAULT_OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", GEMINI_MODEL).strip() or GEMINI_MODEL
 
 LETTERS = ["A", "B", "C", "D"]
 TAG_LABELS = {"note": "Ghi nhớ", "tip": "Mẹo hay", "trap": "Hay nhầm"}
