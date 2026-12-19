@@ -12,7 +12,7 @@
       <div class="brand-avatar"><svg id="brand-mochi-svg" viewBox="0 0 64 64" width="30" height="30"></svg></div>
       <div class="brand-meta">
         <div class="brand-title" id="title-lbl">Sổ Tay Bé Mochi</div>
-        <div class="brand-sub"><span class="status-dot"></span> AI: __MODEL__</div>
+        <div class="brand-sub"><span class="status-dot"></span> Ollama: __MODEL__</div>
       </div>
     </div>
 
@@ -67,39 +67,56 @@
         </div>
       </div>
 
-      <!-- SOẠN ĐỀ TỰ ĐỘNG TỪ GIÁO TRÌNH -->
-      <div class="card notebook-card">
-        <h2 style="margin:0 0 6px;font-size:19px">✨ Bé Mochi tự soạn đề từ giáo trình (AI)</h2>
-        <div style="color:var(--muted);font-size:13.5px;margin-bottom:12px">
-          Chưa có sẵn file trắc nghiệm? Chọn file Word/PDF bài giảng hoặc dán đoạn lý thuyết vào đây để Bé Mochi tự ra câu hỏi kèm giải thích.
+      <div class="card">
+        <div style="font-weight:800;margin-bottom:10px;font-size:15px">🕘 Đề đã mở gần đây</div>
+        <div id="recent-decks" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: LÀM BÀI (BỐ CỤC 2 CỘT) -->
+    <section id="panel-qz" class="hidden">
+      <div class="quiz-grid-layout">
+        <!-- CỘT TRÁI: KHU VỰC LÀM BÀI -->
+        <div>
+          <div class="card toolbar-card no-print">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+              <div class="mode-switch">
+                <button class="mode-btn active" id="mode-single-btn" onclick="setMode('single')">1️⃣ Từng câu</button>
+                <button class="mode-btn" id="mode-batch-btn" onclick="setMode('batch')">📋 Nộp 1 thể</button>
+              </div>
+              <button class="btn small soft" onclick="shuffleQ()">🔀 Trộn câu</button>
+              <button class="btn small soft" onclick="shuffleOpts()">🎲 Trộn A–D</button>
+              <button class="btn small soft" onclick="retryWrong()">🔁 Ôn câu sai</button>
+              <button class="btn small soft" onclick="resetQuiz()">↺ Làm lại</button>
+            </div>
+            <button class="btn small active-ok" id="auto-exp-btn" onclick="toggleAutoExplain()">🍡 Mochi giải thích: BẬT</button>
+          </div>
+
+          <div class="progress-wrap no-print">
+            <div class="progress-head">
+              <span id="prog-text">Tiến độ: 0 / 0 câu</span>
+              <span id="prog-pct">0%</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+          </div>
+
+          <div id="quiz-area"></div>
         </div>
 
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
-          <button class="btn soft small" type="button" onclick="document.getElementById('ai-file-in').click()">
-            📄 Chọn file giáo trình (.docx, .pdf, .txt)
-          </button>
-          <input type="file" id="ai-file-in" accept=".docx,.pdf,.txt" class="hidden" onchange="extractTextbookFile(this)" />
-          <label style="font-size:13.5px;font-weight:700">
-            Số câu:
-            <select id="ai-num-q" class="btn small" style="padding:4px 8px">
-              <option value="5">5 câu</option>
-              <option value="10" selected>10 câu</option>
-              <option value="15">15 câu</option>
-            </select>
-          </label>
-          <label style="font-size:13.5px;font-weight:700">
-            Độ khó:
-            <select id="ai-diff" class="btn small" style="padding:4px 8px">
-              <option value="dễ">Dễ</option>
-              <option value="trung bình" selected>Trung bình</option>
-              <option value="khó">Khó</option>
-            </select>
-          </label>
-        </div>
+        <!-- CỘT PHẢI: BẢNG ĐIỀU KHIỂN MOCHI & LƯỚI SỐ CÂU -->
+        <aside class="sidebar-sticky no-print">
+          <div class="card mochi-desk-card">
+            <div class="mochi-stage">
+              <div class="mochi-mini-avatar" id="desk-mochi-avatar">
+                <svg id="desk-mochi-svg" viewBox="0 0 64 64" width="100%" height="100%"></svg>
+              </div>
+              <div class="mochi-status-speech" id="desk-mochi-speech">
+                Chào bạn! Cùng Bé Mochi cày đề thật vui nha 🌸
+              </div>
+            </div>
 
-        <textarea id="ai-source-in" class="paste-area" rows="6" placeholder="Dán nội dung giáo trình, slide hoặc ghi chép bài học vào đây (hoặc bấm nút chọn file ở trên)..."></textarea>
-
-        <div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-          <button class="btn primary" id="ai-gen-btn" type="button" onclick="generateQuizFromTextbook()">
-            🍡 Nhờ Bé Mochi soạn đề
-          </button>
+            <div class="stat-grid">
+              <div class="stat-tile ok"><div class="stat-val" id="st-ok">0</div><div class="stat-lbl">✓ Đúng</div></div>
+              <div class="stat-tile bad"><div class="stat-val" id="st-bad">0</div><div class="stat-lbl">✗ Sai</div></div>
+              <div class="stat-tile fire"><div class="stat-val" id="st-streak">🔥 0</div><div class="stat-lbl">Chuỗi đúng</div></div>
+              <div class="stat-tile
