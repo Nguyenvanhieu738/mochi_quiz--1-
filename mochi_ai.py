@@ -1,47 +1,47 @@
 import httpx
-from config import DEFAULT_OLLAMA_MODEL, ENABLE_AI, LETTERS, OLLAMA_URL
+from config import ENABLE_AI, GEMINI_API_KEY, GEMINI_MODEL, LETTERS
 
 
 class MochiAIError(Exception):
     pass
 
 
-def resolve_ollama_model(model: str | None = None) -> str:
-    m = (model or DEFAULT_OLLAMA_MODEL).strip() or DEFAULT_OLLAMA_MODEL
-    return DEFAULT_OLLAMA_MODEL if m.startswith("gemini-") else m
+async def _call_gemini(
+    sys_prompt: str,
+    contents: list[dict],
+    max_tokens: int = 350,
+) -> str:
+    if not ENABLE_AI:
+        raise MochiAIError("AI đang bị tắt (ENABLE_AI=0).")
+    if not GEMINI_API_KEY:
+        raise MochiAIError("Chưa cấu hình GEMINI_API_KEY trên Vercel.")
 
-
-async def _call_ollama(messages: list[dict[str, str]], model: str, num_predict: int = 240, num_ctx: int = 2048) -> str:
-    if not ENABLE_AI or not OLLAMA_URL:
-        raise MochiAIError("Bản web miễn phí đã tắt chat AI.")
-
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent"
     payload = {
-        "model": model,
-        "messages": messages,
-        "stream": False,
-        "options": {
-            "temperature": 0.35,
-            "repeat_penalty": 1.18,
-            "num_predict": num_predict,
-            "num_ctx": num_ctx,
+        "system_instruction": {"parts": [{"text": sys_prompt}]},
+        "contents": contents,
+        "generationConfig": {
+            "temperature": 0.4,
+            "maxOutputTokens": max_tokens,
         },
     }
     try:
-        async with httpx.AsyncClient(timeout=60.0) as client:
-            res = await client.post(f"{OLLAMA_URL}/api/chat", json=payload)
+        async with httpx.AsyncClient(timeout=30.0) as client:
+            res = await client.post(url, params={"key": GEMINI_API_KEY}, json=payload)
     except httpx.TimeoutException:
-        raise MochiAIError("Ollama phản hồi quá lâu. Bạn bấm 'Thử lại' sau vài giây nhé.")
+        raise MochiAIError("Bé Mochi phản hồi hơi lâu, bạn thử gửi lại nhé.")
     except httpx.RequestError:
-        raise MochiAIError("Chưa kết nối được máy chủ Ollama. Kiểm tra lại OLLAMA_URL nếu muốn bật AI.")
+        raise MochiAIError("Không kết nối được tới Gemini API.")
 
     if res.status_code != 200:
-        if res.status_code == 404:
-            raise MochiAIError(f"Chưa có model '{model}'. Chạy: ollama pull {model}")
-        raise MochiAIError(f"Lỗi Ollama ({res.status_code}): {res.text[:200]}")
+        raise MochiAIError(f"Lỗi Gemini API ({res.status_code}): {res.text[:200]}")
 
-    reply = ((res.json().get("message") or {}).get("content") or "").strip()
+    data = res.json()
+    candidates = data.get("candidates") or []
+    parts = ((candidates[0].get("content") or {}).get("parts") or []) if candidates else []
+    reply = "".join(p.get("text", "") for p in parts).strip()
     if not reply:
-        raise MochiAIError("Ollama trả về rỗng.")
+        raise MochiAIError("Bé Mochi trả về rỗng, bạn thử lại nhé.")
     return reply
 
 
@@ -51,19 +51,20 @@ async def chat_with_mochi_ollama(
     question_context: str = "",
     model: str | None = None,
 ) -> str:
-    mdl = resolve_ollama_model(model)
     sys_prompt = (
         "Bạn là Bé Mochi — trợ lý ôn thi thân thiện, trả lời ngắn gọn (3-5 câu), "
         "rõ ràng bằng tiếng Việt và đưa 1 mẹo nhớ nhanh khi được hỏi về câu hỏi."
     )
-    messages = [{"role": "system", "content": sys_prompt}]
+    contents: list[dict] = []
     if question_context:
-        messages.append({"role": "user", "content": f"Ngữ cảnh câu hỏi:\n{question_context}"})
+        contents.append({"role": "user", "parts": [{"text": f"Ngữ cảnh câu hỏi:\n{question_context}"}]})
     for item in (history or [])[-6:]:
-        role = "assistant" if item.get("role") == "model" else "user"
-        messages.append({"role": role, "content": item.get("text", "")})
-    messages.append({"role": "user", "content": message})
-    return await _call_ollama(messages, mdl, num_predict=260, num_ctx=2048)
+        role = "model" if item.get("role") == "model" else "user"
+        text = (item.get("text") or "").strip()
+        if text:
+            contents.append({"role": role, "parts": [{"text": text}]})
+    contents.append({"role": "user", "parts": [{"text": message}]})
+    return await _call_gemini(sys_prompt, contents, max_tokens=350)
 
 
 async def explain_question_ollama(
@@ -74,8 +75,6 @@ async def explain_question_ollama(
     existing_explanation: str = "",
     model: str | None = None,
 ) -> str:
-    """Giải thích ngắn gọn sau khi làm mỗi câu (nhẹ máy, tránh làm nóng CPU)."""
-    mdl = resolve_ollama_model(model)
     ans_idx = max(0, min(3, int(answer_index)))
     ans_letter = LETTERS[ans_idx]
     opts_text = "\n".join(f"{LETTERS[i]}. {options[i]}" for i in range(min(4, len(options))))
@@ -93,7 +92,7 @@ async def explain_question_ollama(
     sys_prompt = (
         "Bạn là Bé Mochi giải thích câu hỏi trắc nghiệm sau khi học sinh vừa trả lời. "
         "Viết cực kỳ súc tích bằng tiếng Việt (tối đa 3 câu): "
-        "(1) Giải thích rõ vì sao đáp án đúng là chính xác"
+        "(1) Giải thích rõ vì sao đáp án đúng là chính xác "
         "(nếu học sinh chọn sai thì chỉ ra ngắn gọn chỗ dễ nhầm), "
         "(2) Kết bằng 1 mẹo nhớ nhanh bắt đầu bằng 'Mẹo nhớ:'. "
         "Không chào hỏi dài dòng, không dùng ký hiệu Markdown phức tạp."
@@ -104,8 +103,5 @@ async def explain_question_ollama(
         f"Đáp án đúng: {ans_letter}\n"
         f"{status_note}{hint_line}"
     )
-    messages = [
-        {"role": "system", "content": sys_prompt},
-        {"role": "user", "content": user_msg},
-    ]
-    return await _call_ollama(messages, mdl, num_predict=180, num_ctx=1024)
+    contents = [{"role": "user", "parts": [{"text": user_msg}]}]
+    return await _call_gemini(sys_prompt, contents, max_tokens=250)
