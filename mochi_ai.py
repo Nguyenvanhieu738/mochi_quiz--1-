@@ -1,4 +1,6 @@
 import httpx
+import json
+import uuid 
 from config import ENABLE_AI, GEMINI_API_KEY, GEMINI_MODEL, LETTERS
 
 
@@ -105,3 +107,93 @@ async def explain_question_ollama(
     )
     contents = [{"role": "user", "parts": [{"text": user_msg}]}]
     return await _call_gemini(sys_prompt, contents, max_tokens=250)
+
+async def generate_quiz_from_text_gemini(
+    source_text: str,
+    num_questions: int = 10,
+    difficulty: str = "trung bình",
+) -> list[dict]:
+    if not ENABLE_AI:
+        raise MochiAIError("AI đang bị tắt (ENABLE_AI=0).")
+    if not GEMINI_API_KEY:
+        raise MochiAIError("Chưa cấu hình GEMINI_API_KEY trên Vercel.")
+
+    clean_text = (source_text or "").strip()
+    if len(clean_text) < 80:
+        raise MochiAIError("Nội dung giáo trình quá ngắn để soạn câu hỏi.")
+
+    # Cắt tối đa 15.000 ký tự để AI tập trung và không bị timeout trên Vercel
+    trimmed_text = clean_text[:15000]
+    count = max(3, min(15, int(num_questions)))
+
+    sys_prompt = (
+        "Bạn là chuyên gia ra đề trắc nghiệm đại học bằng tiếng Việt. "
+        "CHỈ sử dụng thông tin có trong tài liệu được cung cấp, tuyệt đối không bịa kiến thức ngoài. "
+        "Trả về duy nhất một mảng JSON gồm các đối tượng có đúng các trường: "
+        '{"prompt": "Câu hỏi rõ ràng", "options": ["Đáp án A", "Đáp án B", "Đáp án C", "Đáp án D"], '
+        '"answer_index": 0, "explanation": "Giải thích ngắn gọn 1-2 câu trích từ tài liệu"}. '
+        "Không thêm tiền tố A., B., C., D. vào trong chuỗi options. "
+        "answer_index là số nguyên từ 0 đến 3."
+    )
+    user_msg = (
+        f"Hãy soạn đúng {count} câu hỏi trắc nghiệm mức độ {difficulty} từ đoạn giáo trình sau:\n\n"
+        f"{trimmed_text}"
+    )
+
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent"
+    payload = {
+        "system_instruction": {"parts": [{"text": sys_prompt}]},
+        "contents": [{"role": "user", "parts": [{"text": user_msg}]}],
+        "generationConfig": {
+            "temperature": 0.3,
+            "maxOutputTokens": 4096,
+            "responseMimeType": "application/json",
+        },
+    }
+    try:
+        async with httpx.AsyncClient(timeout=45.0) as client:
+            res = await client.post(url, params={"key": GEMINI_API_KEY}, json=payload)
+    except httpx.TimeoutException:
+        raise MochiAIError("Tài liệu hơi dài khiến AI xử lý lâu. Bạn thử giảm số câu (5–10 câu) nhé.")
+    except httpx.RequestError:
+        raise MochiAIError("Không kết nối được tới Gemini API.")
+
+    if res.status_code != 200:
+        raise MochiAIError(f"Lỗi Gemini API ({res.status_code}): {res.text[:200]}")
+
+    data = res.json()
+    candidates = data.get("candidates") or []
+    parts = ((candidates[0].get("content") or {}).get("parts") or []) if candidates else []
+    raw_json = "".join(p.get("text", "") for p in parts).strip()
+
+    try:
+        items = json.loads(raw_json)
+        if not isinstance(items, list):
+            raise ValueError("Not a list")
+    except Exception:
+        raise MochiAIError("AI trả về sai định dạng JSON. Bạn thử bấm tạo lại nhé.")
+
+    questions: list[dict] = []
+    for idx, item in enumerate(items, start=1):
+        opts = [str(o).strip() for o in (item.get("options") or [])[:4]]
+        if len(opts) < 4 or not str(item.get("prompt") or "").strip():
+            continue
+        ans = int(item.get("answer_index", 0))
+        if not (0 <= ans <= 3):
+            ans = 0
+        questions.append({
+            "id": f"ai_{uuid.uuid4().hex[:8]}",
+            "number": idx,
+            "prompt": str(item["prompt"]).strip(),
+            "options": opts,
+            "answer_index": ans,
+            "explanation": str(item.get("explanation") or "").strip(),
+            "source_hint": "Bé Mochi soạn từ giáo trình",
+            "flagged": False,
+            "question_note": "",
+            "option_notes": {},
+        })
+
+    if not questions:
+        raise MochiAIError("Không tạo được câu hỏi hợp lệ từ tài liệu này.")
+    return questions
