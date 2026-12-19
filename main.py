@@ -1,3 +1,4 @@
+import os
 import socket
 import threading
 import time
@@ -10,7 +11,7 @@ from fastapi import FastAPI, File, Header, Request, UploadFile
 from fastapi.responses import HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
-from config import DEFAULT_OLLAMA_MODEL, SAMPLE_DEMO_TEXT
+from config import DEFAULT_OLLAMA_MODEL, ENABLE_AI, SAMPLE_DEMO_TEXT
 from exporter import build_docx_bytes, build_txt_bom
 from file_parser import parse_uploaded_file
 from mochi_ai import MochiAIError, chat_with_mochi_ollama, explain_question_ollama
@@ -20,6 +21,7 @@ from text_fixer import parse_questions_strict_4_opts
 BASE_DIR = Path(__file__).resolve().parent
 MAX_UPLOAD = 5 * 1024 * 1024  # 5 MB
 MAX_TEXT = 300_000
+OPEN_BROWSER = os.getenv("OPEN_BROWSER", "0").strip().lower() in ("1", "true", "yes", "on")
 
 app = FastAPI(title="Sổ Tay Bé Mochi")
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
@@ -29,6 +31,14 @@ app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
 async def home(request: Request):
     html = (BASE_DIR / "static" / "index.html").read_text(encoding="utf-8")
     return HTMLResponse(html.replace("__MODEL__", DEFAULT_OLLAMA_MODEL))
+
+
+@app.get("/api/ai-status")
+async def api_ai_status():
+    return {
+        "enabled": ENABLE_AI,
+        "model": DEFAULT_OLLAMA_MODEL if ENABLE_AI else "",
+    }
 
 
 @app.get("/api/sample")
@@ -129,17 +139,19 @@ def _find_port(preferred: int = 8000) -> int:
 
 
 if __name__ == "__main__":
-    port = _find_port(8000)
+    port = int(os.getenv("PORT", "") or _find_port(8000))
     url = f"http://127.0.0.1:{port}"
-    print(f"==> Dang chay tai {url} (Ollama model: {DEFAULT_OLLAMA_MODEL})")
+    print(f"==> Dang chay tai {url} (ENABLE_AI={ENABLE_AI})")
 
-    def _open_browser():
-        for _ in range(40):
-            time.sleep(0.25)
-            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
-                if s.connect_ex(("127.0.0.1", port)) == 0:
-                    webbrowser.open(url)
-                    return
+    if OPEN_BROWSER:
+        def _open_browser():
+            for _ in range(40):
+                time.sleep(0.25)
+                with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+                    if s.connect_ex(("127.0.0.1", port)) == 0:
+                        webbrowser.open(url)
+                        return
 
-    threading.Thread(target=_open_browser, daemon=True).start()
-    uvicorn.run(app, host="127.0.0.1", port=port, log_level="info")
+        threading.Thread(target=_open_browser, daemon=True).start()
+
+    uvicorn.run(app, host="0.0.0.0", port=port, log_level="info")
