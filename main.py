@@ -3,8 +3,6 @@ import socket
 import threading
 import time
 import webbrowser
-import json 
-import uuid
 from pathlib import Path
 from typing import Any
 
@@ -16,7 +14,12 @@ from fastapi.staticfiles import StaticFiles
 from config import DEFAULT_OLLAMA_MODEL, ENABLE_AI, SAMPLE_DEMO_TEXT
 from exporter import build_docx_bytes, build_txt_bom
 from file_parser import parse_uploaded_file
-from mochi_ai import MochiAIError, chat_with_mochi_ollama, explain_question_ollama
+from mochi_ai import (
+    MochiAIError,
+    chat_with_mochi_ollama,
+    explain_question_ollama,
+    generate_quiz_from_text_gemini,
+)
 from models import ExportRequest
 from text_fixer import parse_questions_strict_4_opts
 
@@ -68,6 +71,28 @@ async def api_parse_file(file: UploadFile = File(...)):
         return JSONResponse({"ok": False, "error": "Không đọc được file này. Hãy thử .docx, .txt hoặc dán đề trực tiếp."}, status_code=400)
     res["ok"] = True
     return res
+
+
+@app.post("/api/generate-quiz")
+async def api_generate_quiz(payload: dict[str, Any]):
+    text = str(payload.get("text") or "").strip()
+    try:
+        num_questions = int(payload.get("num_questions") or 10)
+    except (TypeError, ValueError):
+        num_questions = 10
+    difficulty = str(payload.get("difficulty") or "trung bình")
+    try:
+        qs = await generate_quiz_from_text_gemini(
+            source_text=text,
+            num_questions=num_questions,
+            difficulty=difficulty,
+        )
+        warning = ""
+        if len(text) > 15000:
+            warning = "Giáo trình dài nên Bé Mochi đã ưu tiên soạn từ 15.000 ký tự đầu tiên."
+        return {"ok": True, "title": "Đề Bé Mochi soạn từ giáo trình", "questions": qs, "warning": warning}
+    except MochiAIError as exc:
+        return JSONResponse({"ok": False, "error": str(exc)}, status_code=400)
 
 
 @app.post("/api/mochi-chat")
@@ -157,92 +182,3 @@ if __name__ == "__main__":
         threading.Thread(target=_open_browser, daemon=True).start()
 
     uvicorn.run(app, host="0.0.0.0", port=port, log_level="info")
-async def generate_quiz_from_text_gemini(
-    source_text: str,
-    num_questions: int = 10,
-    difficulty: str = "trung bình",
-) -> list[dict]:
-    if not ENABLE_AI:
-        raise MochiAIError("AI đang bị tắt (ENABLE_AI=0).")
-    if not GEMINI_API_KEY:
-        raise MochiAIError("Chưa cấu hình GEMINI_API_KEY trên Vercel.")
-
-    clean_text = (source_text or "").strip()
-    if len(clean_text) < 80:
-        raise MochiAIError("Nội dung giáo trình quá ngắn để soạn câu hỏi.")
-
-    # Cắt tối đa 15.000 ký tự để AI tập trung và không bị timeout trên Vercel
-    trimmed_text = clean_text[:15000]
-    count = max(3, min(15, int(num_questions)))
-
-    sys_prompt = (
-        "Bạn là chuyên gia ra đề trắc nghiệm đại học bằng tiếng Việt. "
-        "CHỈ sử dụng thông tin có trong tài liệu được cung cấp, tuyệt đối không bịa kiến thức ngoài. "
-        "Trả về duy nhất một mảng JSON gồm các đối tượng có đúng các trường: "
-        '{"prompt": "Câu hỏi rõ ràng", "options": ["Đáp án A", "Đáp án B", "Đáp án C", "Đáp án D"], '
-        '"answer_index": 0, "explanation": "Giải thích ngắn gọn 1-2 câu trích từ tài liệu"}. '
-        "Không thêm tiền tố A., B., C., D. vào trong chuỗi options. "
-        "answer_index là số nguyên từ 0 đến 3."
-    )
-    user_msg = (
-        f"Hãy soạn đúng {count} câu hỏi trắc nghiệm mức độ {difficulty} từ đoạn giáo trình sau:\n\n"
-        f"{trimmed_text}"
-    )
-
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent"
-    payload = {
-        "system_instruction": {"parts": [{"text": sys_prompt}]},
-        "contents": [{"role": "user", "parts": [{"text": user_msg}]}],
-        "generationConfig": {
-            "temperature": 0.3,
-            "maxOutputTokens": 4096,
-            "responseMimeType": "application/json",
-        },
-    }
-    try:
-        async with httpx.AsyncClient(timeout=45.0) as client:
-            res = await client.post(url, params={"key": GEMINI_API_KEY}, json=payload)
-    except httpx.TimeoutException:
-        raise MochiAIError("Tài liệu hơi dài khiến AI xử lý lâu. Bạn thử giảm số câu (5–10 câu) nhé.")
-    except httpx.RequestError:
-        raise MochiAIError("Không kết nối được tới Gemini API.")
-
-    if res.status_code != 200:
-        raise MochiAIError(f"Lỗi Gemini API ({res.status_code}): {res.text[:200]}")
-
-    data = res.json()
-    candidates = data.get("candidates") or []
-    parts = ((candidates[0].get("content") or {}).get("parts") or []) if candidates else []
-    raw_json = "".join(p.get("text", "") for p in parts).strip()
-
-    try:
-        items = json.loads(raw_json)
-        if not isinstance(items, list):
-            raise ValueError("Not a list")
-    except Exception:
-        raise MochiAIError("AI trả về sai định dạng JSON. Bạn thử bấm tạo lại nhé.")
-
-    questions: list[dict] = []
-    for idx, item in enumerate(items, start=1):
-        opts = [str(o).strip() for o in (item.get("options") or [])[:4]]
-        if len(opts) < 4 or not str(item.get("prompt") or "").strip():
-            continue
-        ans = int(item.get("answer_index", 0))
-        if not (0 <= ans <= 3):
-            ans = 0
-        questions.append({
-            "id": f"ai_{uuid.uuid4().hex[:8]}",
-            "number": idx,
-            "prompt": str(item["prompt"]).strip(),
-            "options": opts,
-            "answer_index": ans,
-            "explanation": str(item.get("explanation") or "").strip(),
-            "source_hint": "Bé Mochi soạn từ giáo trình",
-            "flagged": False,
-            "question_note": "",
-            "option_notes": {},
-        })
-
-    if not questions:
-        raise MochiAIError("Không tạo được câu hỏi hợp lệ từ tài liệu này.")
-    return questions
