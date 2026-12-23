@@ -238,8 +238,6 @@
     }
 
     .ai-drop-box {
-      position: relative;
-      z-index: 2;
       border: 2px dashed var(--matcha) !important;
       background: rgba(255, 255, 255, 0.68);
       border-radius: 16px;
@@ -259,9 +257,6 @@
 
     /* KHUNG KÉO THẢ & Ô DÁN ĐỀ THU GỌN */
     .drop-zone {
-      position: relative;
-      z-index: 2;
-      cursor: pointer;
       background: var(--pink-soft) !important;
       border: 2px dashed #ebb3c1 !important;
       border-radius: 16px !important;
@@ -352,100 +347,6 @@
       background: var(--butter) !important;
       border-color: #edd7a3 !important;
       box-shadow: 0 4px 0 #dec387 !important;
-    }
-
-    /* KHUNG KẾT THÚC ĐỀ THI & KHÓA 1 ĐÁP ÁN */
-    .mochi-finish-card {
-      margin-bottom: 16px;
-      background: var(--matcha-bg) !important;
-      border: 2px solid var(--matcha) !important;
-      box-shadow: 0 5px 0 var(--matcha-border), 0 12px 26px rgba(74, 128, 88, 0.14) !important;
-    }
-    .mochi-finish-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 12px;
-    }
-    .mochi-finish-title {
-      margin: 0;
-      font-size: 20px;
-      font-weight: 800;
-      color: var(--cocoa);
-    }
-    .mochi-finish-sub {
-      margin: 4px 0 0;
-      font-size: 13.5px;
-      color: var(--cocoa-soft);
-      font-weight: 600;
-    }
-    .mochi-finish-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-    .mochi-finish-box {
-      background: var(--paper);
-      border: 2px solid var(--paper-border);
-      border-radius: 16px;
-      padding: 12px 10px;
-      text-align: center;
-      box-shadow: 0 3px 0 var(--paper-depth);
-    }
-    .mochi-finish-box.ok {
-      border-color: var(--matcha);
-    }
-    .mochi-finish-box.bad {
-      background: var(--pink-soft);
-      border-color: #f4b8c6;
-    }
-    .mochi-finish-label {
-      display: block;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--cocoa-soft);
-      margin-bottom: 4px;
-    }
-    .mochi-finish-val {
-      font-size: 21px;
-      font-weight: 800;
-      color: var(--cocoa);
-    }
-    .mochi-finish-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-    }
-    .mochi-finish-footer {
-      margin-top: 16px;
-      display: flex;
-      justify-content: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .mq-opt-locked {
-      cursor: not-allowed !important;
-      pointer-events: auto !important;
-    }
-    .mq-opt-locked:hover {
-      transform: none !important;
-    }
-    .mq-lock-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      margin-top: 8px;
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      background: var(--butter);
-      border: 1.5px solid #edd9a8;
-      color: var(--cocoa);
     }
 
     .amb-panel {
@@ -577,9 +478,6 @@
       .upload-grid-2col {
         grid-template-columns: 1fr;
       }
-      .mochi-finish-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
       #mochi-btn {
         width: 80px !important;
         height: 80px !important;
@@ -635,7 +533,7 @@
             <div style="color:var(--cocoa-soft);font-size:12.5px;margin-top:3px">
               Tự sửa lỗi dính chữ tiếng Việt • Lọc sạch tiêu đề chương/mục lục • Lấy đáp án ở dưới mỗi câu
             </div>
-            <input type="file" id="file-in" accept=".docx,.pdf,.txt,.json" class="hidden" onclick="event.stopPropagation()" />
+            <input type="file" id="file-in" accept=".docx,.pdf,.txt,.json" class="hidden" />
           </div>
 
           <div class="format-banner">
@@ -662,11 +560,11 @@
               Đọc file trực tiếp trên máy bạn (hỗ trợ cả file nặng) rồi nhờ Bé Mochi ra câu hỏi kèm giải thích~
             </div>
 
-            <div class="ai-drop-box" id="ai-drop-box">
+            <div class="ai-drop-box" onclick="document.getElementById('ai-file-in').click()">
               <div style="font-size:22px;margin-bottom:2px">📗</div>
               <div style="font-weight:800;font-size:13.5px">Chọn file giáo trình (.docx, .pdf, .txt)</div>
               <div style="font-size:11.8px;color:var(--cocoa-soft);margin-top:2px">Đọc siêu nhanh ngay trên trình duyệt, không lo lỗi giới hạn dung lượng</div>
-              <input type="file" id="ai-file-in" accept=".docx,.pdf,.txt" class="hidden" onclick="event.stopPropagation()" onchange="extractTextbookFile(this)" />
+              <input type="file" id="ai-file-in" accept=".docx,.pdf,.txt" class="hidden" onchange="extractTextbookFile(this)" />
             </div>
 
             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px">
@@ -718,4 +616,511 @@
             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
               <div class="mode-switch">
                 <button class="mode-btn active" id="mode-single-btn" onclick="setMode('single')">1️⃣ Từng câu</button>
-                <button class="mode-btn" id="mode-batch-btn" onclick="setMode('batch')">📋 Nộp 1 thể</
+                <button class="mode-btn" id="mode-batch-btn" onclick="setMode('batch')">📋 Nộp 1 thể</button>
+              </div>
+              <button class="btn small soft" onclick="shuffleQ()">🔀 Trộn câu</button>
+              <button class="btn small soft" onclick="shuffleOpts()">🎲 Trộn A–D</button>
+              <button class="btn small soft" onclick="retryWrong()">🔁 Ôn câu sai</button>
+              <button class="btn small soft" onclick="resetQuiz()">↺ Làm lại</button>
+            </div>
+            <button class="btn small active-ok" id="auto-exp-btn" onclick="toggleAutoExplain()">🍡 Mochi giải thích: BẬT</button>
+          </div>
+
+          <div class="progress-wrap no-print">
+            <div class="progress-head">
+              <span id="prog-text">Tiến độ: 0 / 0 câu</span>
+              <span id="prog-pct">0%</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+          </div>
+
+          <div id="quiz-area"></div>
+        </div>
+
+        <aside class="sidebar-sticky no-print">
+          <div class="card mochi-desk-card">
+            <div class="mochi-stage">
+              <div class="mochi-mini-avatar" id="desk-mochi-avatar">
+                <img src="/static/img/mochi-avatar.png" alt="Bé Mochi" />
+                <svg id="desk-mochi-svg" class="hidden" viewBox="0 0 64 64"></svg>
+              </div>
+              <div class="mochi-status-speech" id="desk-mochi-speech">
+                Chào bạn! Cùng Bé Mochi cày đề thật vui nha 🌸
+              </div>
+            </div>
+
+            <div class="stat-grid">
+              <div class="stat-tile ok"><div class="stat-val" id="st-ok">0</div><div class="stat-lbl">✓ Đúng</div></div>
+              <div class="stat-tile bad"><div class="stat-val" id="st-bad">0</div><div class="stat-lbl">✗ Sai</div></div>
+              <div class="stat-tile fire"><div class="stat-val" id="st-streak">🔥 0</div><div class="stat-lbl">Chuỗi đúng</div></div>
+              <div class="stat-tile time"><div class="stat-val" id="st-time">00:00</div><div class="stat-lbl">⏱️ Thời gian</div></div>
+            </div>
+
+            <button class="btn small soft" style="width:100%;justify-content:center" onclick="toggleChat(true)">
+              💬 Hỏi Bé Mochi AI
+            </button>
+          </div>
+
+          <div class="card" style="padding:16px">
+            <div class="nav-panel-head">
+              <strong style="font-size:14.5px">🗂️ Danh sách câu</strong>
+              <input id="jump-in" class="jump-input" type="number" min="1" placeholder="Tới câu..." onkeydown="if(event.key==='Enter')jumpToQuestion()" />
+            </div>
+
+            <div class="filter-row">
+              <button class="filter-chip active" id="flt-all" onclick="setFilter('all')">Tất cả</button>
+              <button class="filter-chip" id="flt-todo" onclick="setFilter('todo')">Chưa làm</button>
+              <button class="filter-chip" id="flt-wrong" onclick="setFilter('wrong')">Sai</button>
+              <button class="filter-chip" id="flt-flag" onclick="setFilter('flag')">🚩 Cờ</button>
+            </div>
+
+            <div class="q-map" id="q-map"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <!-- BÉ MOCHI ÔM BÚT CHÌ NỔI GÓC DƯỚI PHẢI -->
+  <div class="mochi-fab-wrap no-print" id="mochi-wrap">
+    <div class="mochi-bubble" id="mochi-bubble" style="display:none"></div>
+    <div class="mochi-chat" id="mochi-chat">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+        <strong>🍡 Trò chuyện Bé Mochi</strong>
+        <div style="display:flex;gap:5px">
+          <button class="btn small" title="Xóa đoạn chat" onclick="clearChat()">🗑️</button>
+          <button class="btn small" onclick="toggleChat(false)">×</button>
+        </div>
+      </div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:8px">
+        <button class="btn small soft" onclick="sendChat('Giải thích ngắn gọn câu này giúp mình')">Giải thích</button>
+        <button class="btn small soft" onclick="sendChat('Gợi ý nhẹ hướng làm nhưng đừng lộ đáp án')">Gợi ý</button>
+        <button class="btn small soft" onclick="sendChat('Cho mình 1 mẹo nhớ nhanh câu này')">Mẹo nhớ</button>
+      </div>
+      <div class="chat-log" id="log"></div>
+      <div style="display:flex;gap:6px">
+        <input id="chat-in" class="chat-input" placeholder="Nhắn hỏi Bé Mochi..." onkeydown="if(event.key==='Enter')sendChat()" />
+        <button class="btn primary small" onclick="sendChat()">Gửi</button>
+      </div>
+    </div>
+    <button class="mochi-btn" id="mochi-btn" title="Kéo để di chuyển • Nhấp đúp để xoay • Bấm để trò chuyện với Bé Mochi">
+      <img class="mochi-img" src="/static/img/mochi-pencil.png" alt="Bé Mochi ôm bút chì" />
+      <svg id="mochi-svg" class="hidden" viewBox="0 0 64 64"></svg>
+    </button>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="/static/js/app.js"></script>
+  <canvas id="fx-canvas" class="no-print"></canvas>
+  <div id="fx-frost" class="no-print"></div>
+  <div class="floating-actions no-print">
+    <button class="amb-fab" id="amb-fab" title="Không gian học (mưa, tuyết, nhạc)">🎧 Không gian</button>
+    <button class="amb-fab" id="gm-fab" title="Game: Bảo vệ Trái Đất">🚀</button>
+    <button class="amb-fab" id="gh-fab" title="Trò chơi ôn tập">🎮 Game</button>
+  </div>
+  <div class="amb-panel no-print" id="amb-panel">
+    <div class="amb-head"><span>🎧 Không gian học</span><button class="amb-x" id="amb-close" title="Đóng">✕</button></div>
+
+    <div class="amb-label">Cảnh nền</div>
+    <div class="amb-row" id="amb-scenes">
+      <button class="amb-chip" data-scene="off">Tắt</button>
+      <button class="amb-chip" data-scene="rain">🌧️ Mưa</button>
+      <button class="amb-chip" data-scene="snow">❄️ Tuyết</button>
+      <button class="amb-chip" data-scene="sakura">🌸 Anh đào</button>
+    </div>
+    <div class="amb-label"><span>Độ dày hạt</span><input type="range" id="amb-density" min="15" max="100" value="55" /></div>
+
+    <div class="amb-label">Âm thanh nền (tạo bằng code)</div>
+    <div class="amb-row" id="amb-sounds">
+      <button class="amb-chip" data-sound="off">Tắt</button>
+      <button class="amb-chip" data-sound="rain">🌧️ Tiếng mưa</button>
+      <button class="amb-chip" data-sound="wind">🌬️ Gió đông</button>
+      <button class="amb-chip" data-sound="both">Mưa + gió</button>
+    </div>
+    <div class="amb-label"><span>Âm lượng</span><input type="range" id="amb-vol" min="0" max="100" value="40" /></div>
+
+    <div class="amb-label">Màu con trỏ</div>
+    <div class="amb-row" id="amb-curs" style="align-items:center">
+      <button class="cur-dot" data-c="#e8668a" style="background:#e8668a" title="Hồng"></button>
+      <button class="cur-dot" data-c="#3b82f6" style="background:#3b82f6" title="Xanh dương"></button>
+      <button class="cur-dot" data-c="#8b5cf6" style="background:#8b5cf6" title="Tím"></button>
+      <button class="cur-dot" data-c="#22c55e" style="background:#22c55e" title="Xanh lá"></button>
+      <button class="cur-dot" data-c="#f97316" style="background:#f97316" title="Cam"></button>
+      <button class="cur-dot" data-c="#222222" style="background:#222222" title="Đen"></button>
+      <button class="cur-dot" data-c="#ffffff" style="background:#ffffff" title="Trắng"></button>
+      <input type="color" id="amb-cur" value="#e8668a" title="Chọn màu bất kỳ" />
+    </div>
+
+    <div class="amb-label">Nhạc Spotify</div>
+    <input class="amb-url" id="amb-url" placeholder="Dán link playlist / album / bài hát Spotify" />
+    <div class="amb-row">
+      <button class="amb-chip" id="amb-load">▶ Nạp</button>
+      <button class="amb-chip" id="amb-clear">Gỡ nhạc</button>
+    </div>
+    <div class="amb-row" style="margin-top:8px" id="amb-presets">
+      <button class="amb-chip" data-url="https://open.spotify.com/playlist/37i9dQZF1DWWQRwui0ExPn">Lofi Beats</button>
+      <button class="amb-chip" data-url="https://open.spotify.com/playlist/37i9dQZF1DX4sWSpwq3LiO">Peaceful Piano</button>
+      <button class="amb-chip" data-url="https://open.spotify.com/playlist/37i9dQZF1DX8Uebhn9wzrS">Chill Lofi</button>
+    </div>
+    <div class="amb-msg" id="amb-msg">Cần Internet. Đăng nhập Spotify trên trình duyệt để nghe bài đầy đủ.</div>
+    <div id="amb-spotify-box"></div>
+  </div>
+  <script src="/static/js/ambience.js"></script>
+  <div id="gm" class="no-print">
+    <div id="gm-hud"><div id="gm-q"></div><div id="gm-bar"><i id="gm-barfill"></i></div></div>
+    <button id="gm-exit">✕ Thoát</button>
+    <div id="gm-earth">🌍</div>
+    <div id="gm-field"></div>
+    <div id="gm-stat"></div>
+    <div id="gm-over"></div>
+  </div>
+  <script src="/static/js/space-game.js"></script>
+  <div id="gh" class="no-print">
+    <div id="gh-top"><span id="gh-title"></span><span><button class="gm-btn alt" id="gh-menu">☰ Menu</button> <button class="gm-btn alt" id="gh-exit">✕ Thoát</button></span></div>
+    <div id="gh-body"></div>
+  </div>
+  <script src="/static/js/game-hub.js"></script>
+  <script src="/static/js/cursor.js"></script>
+
+  <script>
+    /* 1. TRÌNH ĐỌC FILE GIÁO TRÌNH NÂNG CẤP (ĐỌC NGAY TRÊN TRÌNH DUYỆT — KHÔNG GIỚI HẠN 4.5MB / KHÔNG TIMEOUT) */
+    function loadExternalScript(src) {
+      return new Promise((resolve, reject) => {
+        if (document.querySelector(`script[src="${src}"]`)) return resolve();
+        const s = document.createElement("script");
+        s.src = src;
+        s.onload = resolve;
+        s.onerror = () => reject(new Error("Không tải được thư viện đọc file."));
+        document.head.appendChild(s);
+      });
+    }
+
+    async function readDocxInBrowser(file) {
+      await loadExternalScript("https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js");
+      if (!window.mammoth) throw new Error("Mammoth chưa sẵn sàng.");
+      const arrayBuffer = await file.arrayBuffer();
+      const result = await window.mammoth.extractRawText({ arrayBuffer });
+      return (result.value || "").trim();
+    }
+
+    async function readPdfInBrowser(file, onProgress) {
+      await loadExternalScript("https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js");
+      if (!window.pdfjsLib) throw new Error("PDF.js chưa sẵn sàng.");
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
+
+      const arrayBuffer = await file.arrayBuffer();
+      const pdf = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      const maxChars = 25000;
+      let combined = "";
+
+      for (let p = 1; p <= pdf.numPages; p++) {
+        if (onProgress) onProgress(p, pdf.numPages);
+        const page = await pdf.getPage(p);
+        const content = await page.getTextContent();
+        const pageText = content.items.map((it) => it.str || "").join(" ").replace(/\s+/g, " ").trim();
+        if (pageText) combined += pageText + "\n\n";
+        if (combined.length >= maxChars) break;
+      }
+      return combined.trim();
+    }
+
+    async function extractTextbookFile(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const status = document.getElementById("ai-gen-status");
+      const box = document.getElementById("ai-source-in");
+      const ext = (file.name.split(".").pop() || "").toLowerCase();
+
+      status.style.color = "var(--cocoa-soft)";
+      status.textContent = `📖 Đang đọc "${file.name}" trực tiếp trên máy bạn...`;
+
+      try {
+        let text = "";
+        if (ext === "txt") {
+          text = (await file.text()).trim();
+        } else if (ext === "docx") {
+          try {
+            text = await readDocxInBrowser(file);
+          } catch (_) {
+            text = await fallbackServerParse(file);
+          }
+        } else if (ext === "pdf") {
+          try {
+            text = await readPdfInBrowser(file, (cur, total) => {
+              status.textContent = `📖 Đang đọc PDF trang ${cur}/${total} trên máy bạn...`;
+            });
+          } catch (_) {
+            text = await fallbackServerParse(file);
+          }
+        } else {
+          throw new Error("Chỉ hỗ trợ file .docx, .pdf hoặc .txt nhé.");
+        }
+
+        if (!text) {
+          throw new Error("Không tìm thấy chữ trong file (có thể đây là PDF dạng ảnh scan). Bạn hãy copy chữ dán vào ô nhé.");
+        }
+
+        box.value = text;
+        const note = text.length > 15000 ? " (Bé Mochi sẽ ưu tiên 15.000 ký tự đầu)" : "";
+        status.style.color = "#15803d";
+        status.textContent = `✓ Đã đọc xong "${file.name}" (${text.length.toLocaleString("vi-VN")} ký tự)${note}. Bấm nút trên để soạn đề!`;
+      } catch (err) {
+        status.style.color = "#b91c1c";
+        status.textContent = "⚠️ " + (err.message || "Không đọc được file này.");
+      } finally {
+        input.value = "";
+      }
+    }
+
+    async function fallbackServerParse(file) {
+      if (file.size > 4.2 * 1024 * 1024) {
+        throw new Error("File lớn hơn 4.2 MB và trình duyệt bị chặn tải thư viện đọc cục bộ. Bạn mở bằng Chrome/Safari hoặc dán chữ trực tiếp nhé.");
+      }
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await fetch("/api/parse-file", { method: "POST", body: fd });
+      const raw = await res.text();
+      let data = {};
+      try { data = JSON.parse(raw); } catch (_) {
+        throw new Error("Máy chủ xử lý quá lâu. Bạn thử copy chữ dán trực tiếp vào ô nhé.");
+      }
+      if (!res.ok || !data.ok) throw new Error(data.error || "Không đọc được file này.");
+      return (data.raw_text || "").trim();
+    }
+
+    async function generateQuizFromTextbook() {
+      const box = document.getElementById("ai-source-in");
+      const status = document.getElementById("ai-gen-status");
+      const btn = document.getElementById("ai-gen-btn");
+      const text = (box.value || "").trim();
+      if (text.length < 80) {
+        status.style.color = "#b91c1c";
+        status.textContent = "⚠️ Hãy dán ít nhất một đoạn lý thuyết (trên 80 ký tự) hoặc chọn file giáo trình trước nhé.";
+        return;
+      }
+
+      const numQuestions = parseInt(document.getElementById("ai-num-q").value, 10) || 10;
+      const difficulty = document.getElementById("ai-diff").value || "trung bình";
+
+      btn.disabled = true;
+      const oldLabel = btn.textContent;
+      btn.textContent = "⏳ Mochi đang soạn đề...";
+      status.style.color = "var(--cocoa-soft)";
+      status.textContent = "🍡 Bé Mochi đang đọc bài giảng và viết câu hỏi, đợi khoảng 5–15 giây nha...";
+
+      try {
+        const res = await fetch("/api/generate-quiz", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: text.slice(0, 15000), num_questions: numQuestions, difficulty }),
+        });
+        const raw = await res.text();
+        let data = {};
+        try { data = JSON.parse(raw); } catch (_) {
+          throw new Error("Máy chủ phản hồi chậm. Bạn thử chọn 5–10 câu rồi bấm lại nhé.");
+        }
+        if (!res.ok || !data.ok || !Array.isArray(data.questions) || !data.questions.length) {
+          throw new Error(data.error || "Chưa tạo được câu hỏi, bạn thử lại nhé.");
+        }
+
+        const letters = ["A", "B", "C", "D"];
+        const clean = (s) => String(s || "").replace(/\s+/g, " ").trim();
+        const formatted = data.questions.map((q, idx) => {
+          const opts = (q.options || []).slice(0, 4).map((o, i) => `${letters[i]}. ${clean(o)}`).join("\n");
+          const ans = letters[Math.max(0, Math.min(3, Number(q.answer_index) || 0))];
+          const exp = clean(q.explanation);
+          return `Câu ${idx + 1}: ${clean(q.prompt)}\n${opts}\nĐáp án: ${ans}${exp ? `\nGiải thích: ${exp}` : ""}`;
+        }).join("\n\n");
+
+        const pasteEl = document.getElementById("paste-in");
+        if (pasteEl) pasteEl.value = formatted;
+
+        status.style.color = "#15803d";
+        status.textContent = `✓ Đã soạn xong ${data.questions.length} câu!${data.warning ? " " + data.warning : ""}`;
+
+        if (typeof parsePaste === "function") {
+          await parsePaste();
+        }
+      } catch (err) {
+        status.style.color = "#b91c1c";
+        status.textContent = "⚠️ " + (err.message || "Lỗi kết nối tới Bé Mochi.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = oldLabel;
+      }
+    }
+
+    /* 2. XÓA TỪNG ĐỀ & XÓA TẤT CẢ LỊCH SỬ ĐỀ GẦN ĐÂY */
+    (function () {
+      const container = document.getElementById("recent-decks");
+      if (!container) return;
+
+      function findRecentKey() {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (!k) continue;
+          if (/recent|history|deck/i.test(k)) {
+            try {
+              const val = JSON.parse(localStorage.getItem(k) || "null");
+              if (Array.isArray(val)) return k;
+            } catch (_) {}
+          }
+        }
+        return null;
+      }
+
+      window.clearRecentDecks = function () {
+        const k = findRecentKey();
+        if (k) localStorage.removeItem(k);
+        container.innerHTML = '<span style="color:var(--cocoa-soft);font-size:13px">Chưa có đề nào gần đây.</span>';
+        if (typeof showToast === "function") showToast("Đã xóa lịch sử đề gần đây.");
+      };
+
+      const observer = new MutationObserver(() => {
+        const k = findRecentKey();
+        if (!k) return;
+        container.querySelectorAll("button, a, .recent-item").forEach((el) => {
+          if (el.dataset.hasDel) return;
+          el.dataset.hasDel = "1";
+          const x = document.createElement("span");
+          x.textContent = " ×";
+          x.title = "Xóa đề này";
+          x.style.cssText = "margin-left:6px;cursor:pointer;font-weight:800;opacity:.75";
+          x.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            ev.preventDefault();
+            const list = JSON.parse(localStorage.getItem(k) || "[]");
+            const idx = Array.from(container.children).indexOf(el);
+            const label = (el.textContent || "").replace(" ×", "").trim();
+            const next = list.filter((item, i) => {
+              const title = typeof item === "string" ? item : ((item && (item.title || item.name)) || "");
+              return title !== label && i !== idx;
+            });
+            localStorage.setItem(k, JSON.stringify(next));
+            el.remove();
+            if (!container.children.length) {
+              container.innerHTML = '<span style="color:var(--cocoa-soft);font-size:13px">Chưa có đề nào gần đây.</span>';
+            }
+          });
+          el.appendChild(x);
+        });
+      });
+
+      observer.observe(container, { childList: true, subtree: true });
+    })();
+
+    /* 3. TƯƠNG TÁC THẠCH MỀM, KÉO THẢ & XOAY 360° CHO BÉ MOCHI */
+    (function () {
+      const btn = document.getElementById("mochi-btn");
+      const bubble = document.getElementById("mochi-bubble");
+      if (!btn) return;
+
+      const dragLines = [
+        "Á á kéo nhẹ thôi nha~ 🍡",
+        "Ủa đưa Mochi đi đâu zậy?!",
+        "Chóng mặt quáaa 😵‍💫",
+        "Ơ kìa, đang ôm bút mà~ ✏️",
+        "Weee~ bay lên nào! ✨"
+      ];
+      const landLines = [
+        "Phù, hạ cánh an toàn~ 🌸",
+        "Đặt ở đây ấm ghê á!",
+        "Hết chóng mặt rùi, học tiếp nha~"
+      ];
+      const spinLines = [
+        "Xoay một vòng lấy hên nè~ ✨",
+        "Mochi múa một điệu cổ vũ bạn!",
+        "Ú òa~ 🍡"
+      ];
+
+      let bubbleTimer = null;
+      function sayMochi(text, ms = 2200) {
+        if (!bubble) return;
+        bubble.textContent = text;
+        bubble.style.display = "block";
+        clearTimeout(bubbleTimer);
+        bubbleTimer = setTimeout(() => {
+          bubble.style.display = "none";
+        }, ms);
+      }
+
+      function triggerSpin(withText = false) {
+        btn.classList.remove("is-spinning");
+        void btn.offsetWidth;
+        btn.classList.add("is-spinning");
+        if (withText) {
+          sayMochi(spinLines[Math.floor(Math.random() * spinLines.length)], 2000);
+        }
+        setTimeout(() => btn.classList.remove("is-spinning"), 900);
+      }
+
+      let pointerDown = false;
+      let moved = false;
+      let lastX = 0, lastY = 0, startX = 0, startY = 0, totalDist = 0;
+
+      btn.addEventListener("pointerdown", (e) => {
+        pointerDown = true;
+        moved = false;
+        startX = lastX = e.clientX;
+        startY = lastY = e.clientY;
+        totalDist = 0;
+        btn.classList.remove("is-landing");
+        btn.style.transform = "scale(1.1, 0.9)";
+      });
+
+      window.addEventListener("pointermove", (e) => {
+        if (!pointerDown) return;
+        const dx = e.clientX - lastX;
+        const dy = e.clientY - lastY;
+        const distFromStart = Math.hypot(e.clientX - startX, e.clientY - startY);
+        totalDist += Math.hypot(dx, dy);
+        lastX = e.clientX;
+        lastY = e.clientY;
+
+        if (distFromStart > 8) {
+          if (!moved) {
+            moved = true;
+            btn.classList.add("is-dragging");
+            sayMochi(dragLines[Math.floor(Math.random() * dragLines.length)], 3000);
+          }
+          const tilt = Math.max(-28, Math.min(28, dx * 1.4));
+          const speed = Math.min(0.18, Math.hypot(dx, dy) * 0.008);
+          btn.style.transform = `rotate(${tilt}deg) scale(${(1 + speed).toFixed(2)}, ${(1 - speed * 0.7).toFixed(2)})`;
+        }
+      });
+
+      window.addEventListener("pointerup", () => {
+        if (!pointerDown) return;
+        pointerDown = false;
+        btn.style.transform = "";
+
+        if (moved) {
+          btn.classList.remove("is-dragging");
+          btn.classList.add("is-landing");
+          setTimeout(() => btn.classList.remove("is-landing"), 650);
+
+          if (totalDist > 380) {
+            triggerSpin(false);
+            sayMochi("Ui chao xoay mòng mòng luôn á~ 😵‍💫", 2400);
+          } else {
+            sayMochi(landLines[Math.floor(Math.random() * landLines.length)], 2000);
+          }
+        }
+      });
+
+      btn.addEventListener("dblclick", (e) => {
+        e.stopPropagation();
+        triggerSpin(true);
+      });
+
+      setInterval(() => {
+        if (!pointerDown && !document.hidden) {
+          triggerSpin(false);
+        }
+      }, 25000);
+    })();
+  </script>
+</body>
+</html>
