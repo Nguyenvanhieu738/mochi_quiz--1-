@@ -349,6 +349,100 @@
       box-shadow: 0 4px 0 #dec387 !important;
     }
 
+    /* KHUNG KẾT THÚC ĐỀ THI & KHÓA 1 ĐÁP ÁN */
+    .mochi-finish-card {
+      margin-bottom: 16px;
+      background: var(--matcha-bg) !important;
+      border: 2px solid var(--matcha) !important;
+      box-shadow: 0 5px 0 var(--matcha-border), 0 12px 26px rgba(74, 128, 88, 0.14) !important;
+    }
+    .mochi-finish-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .mochi-finish-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--cocoa);
+    }
+    .mochi-finish-sub {
+      margin: 4px 0 0;
+      font-size: 13.5px;
+      color: var(--cocoa-soft);
+      font-weight: 600;
+    }
+    .mochi-finish-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .mochi-finish-box {
+      background: var(--paper);
+      border: 2px solid var(--paper-border);
+      border-radius: 16px;
+      padding: 12px 10px;
+      text-align: center;
+      box-shadow: 0 3px 0 var(--paper-depth);
+    }
+    .mochi-finish-box.ok {
+      border-color: var(--matcha);
+    }
+    .mochi-finish-box.bad {
+      background: var(--pink-soft);
+      border-color: #f4b8c6;
+    }
+    .mochi-finish-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--cocoa-soft);
+      margin-bottom: 4px;
+    }
+    .mochi-finish-val {
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--cocoa);
+    }
+    .mochi-finish-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .mochi-finish-footer {
+      margin-top: 16px;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .mq-opt-locked {
+      cursor: not-allowed !important;
+      pointer-events: auto !important;
+    }
+    .mq-opt-locked:hover {
+      transform: none !important;
+    }
+    .mq-lock-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 8px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--butter);
+      border: 1.5px solid #edd9a8;
+      color: var(--cocoa);
+    }
+
     .amb-panel {
       background: var(--paper) !important;
       border: 2px solid var(--paper-border) !important;
@@ -477,6 +571,9 @@
     @media (max-width: 920px) {
       .upload-grid-2col {
         grid-template-columns: 1fr;
+      }
+      .mochi-finish-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
       #mochi-btn {
         width: 80px !important;
@@ -622,6 +719,7 @@
               <button class="btn small soft" onclick="shuffleOpts()">🎲 Trộn A–D</button>
               <button class="btn small soft" onclick="retryWrong()">🔁 Ôn câu sai</button>
               <button class="btn small soft" onclick="resetQuiz()">↺ Làm lại</button>
+              <button class="btn small primary" id="btn-finish-quiz" type="button" onclick="mochiFinishQuiz()">🏁 Nộp đề &amp; Kết thúc</button>
             </div>
             <button class="btn small active-ok" id="auto-exp-btn" onclick="toggleAutoExplain()">🍡 Mochi giải thích: BẬT</button>
           </div>
@@ -634,7 +732,54 @@
             <div class="progress-track"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
           </div>
 
+          <!-- BẢNG KẾT THÚC ĐỀ THI SAU KHI NỘP ĐỀ -->
+          <div id="mochi-finish-card" class="card mochi-finish-card hidden no-print">
+            <div class="mochi-finish-head">
+              <div>
+                <h3 class="mochi-finish-title">🏁 Kết thúc đề thi trắc nghiệm</h3>
+                <p id="mf-sub" class="mochi-finish-sub"></p>
+              </div>
+            </div>
+
+            <div class="mochi-finish-grid">
+              <div class="mochi-finish-box ok">
+                <span class="mochi-finish-label">Số câu đúng / Tổng câu</span>
+                <strong id="mf-fraction" class="mochi-finish-val">0 / 0</strong>
+              </div>
+              <div class="mochi-finish-box">
+                <span class="mochi-finish-label">Điểm số</span>
+                <strong id="mf-score" class="mochi-finish-val">0.0</strong>
+              </div>
+              <div class="mochi-finish-box bad">
+                <span class="mochi-finish-label">Câu sai / Bỏ trống</span>
+                <strong id="mf-wrong" class="mochi-finish-val">0</strong>
+              </div>
+              <div class="mochi-finish-box">
+                <span class="mochi-finish-label">⏱️ Thời gian</span>
+                <strong id="mf-time" class="mochi-finish-val">00:00</strong>
+              </div>
+            </div>
+
+            <div class="mochi-finish-actions">
+              <button type="button" id="mf-retry-wrong-btn" class="btn primary" onclick="mochiRetryWrongAfterFinish()">
+                🔁 Làm lại các câu sai
+              </button>
+              <button type="button" class="btn matcha-btn" onclick="mochiRetryAllAfterFinish()">
+                ↺ Làm lại toàn bộ đề
+              </button>
+              <button type="button" class="btn soft" onclick="document.getElementById('quiz-area').scrollIntoView({behavior:'smooth'})">
+                👀 Xem lại bài làm
+              </button>
+            </div>
+          </div>
+
           <div id="quiz-area"></div>
+
+          <div id="mochi-finish-footer" class="mochi-finish-footer hidden no-print">
+            <button type="button" id="btn-finish-quiz-bottom" class="btn primary" style="padding:12px 26px;font-size:15px" onclick="mochiFinishQuiz()">
+              🏁 Nộp đề &amp; Kết thúc bài thi
+            </button>
+          </div>
         </div>
 
         <aside class="sidebar-sticky no-print">
@@ -834,293 +979,4 @@
       const ext = (file.name.split(".").pop() || "").toLowerCase();
 
       status.style.color = "var(--cocoa-soft)";
-      status.textContent = `📖 Đang đọc "${file.name}" trực tiếp trên máy bạn...`;
-
-      try {
-        let text = "";
-        if (ext === "txt") {
-          text = (await file.text()).trim();
-        } else if (ext === "docx") {
-          try {
-            text = await readDocxInBrowser(file);
-          } catch (_) {
-            text = await fallbackServerParse(file);
-          }
-        } else if (ext === "pdf") {
-          try {
-            text = await readPdfInBrowser(file, (cur, total) => {
-              status.textContent = `📖 Đang đọc PDF trang ${cur}/${total} trên máy bạn...`;
-            });
-          } catch (_) {
-            text = await fallbackServerParse(file);
-          }
-        } else {
-          throw new Error("Chỉ hỗ trợ file .docx, .pdf hoặc .txt nhé.");
-        }
-
-        if (!text) {
-          throw new Error("Không tìm thấy chữ trong file (có thể đây là PDF dạng ảnh scan). Bạn hãy copy chữ dán vào ô nhé.");
-        }
-
-        box.value = text;
-        const note = text.length > 15000 ? " (Bé Mochi sẽ ưu tiên 15.000 ký tự đầu)" : "";
-        status.style.color = "#15803d";
-        status.textContent = `✓ Đã đọc xong "${file.name}" (${text.length.toLocaleString("vi-VN")} ký tự)${note}. Bấm nút trên để soạn đề!`;
-      } catch (err) {
-        status.style.color = "#b91c1c";
-        status.textContent = "⚠️ " + (err.message || "Không đọc được file này.");
-      } finally {
-        input.value = "";
-      }
-    }
-
-    async function fallbackServerParse(file) {
-      if (file.size > 4.2 * 1024 * 1024) {
-        throw new Error("File lớn hơn 4.2 MB và trình duyệt bị chặn tải thư viện đọc cục bộ. Bạn mở bằng Chrome/Safari hoặc dán chữ trực tiếp nhé.");
-      }
-      const fd = new FormData();
-      fd.append("file", file);
-      const res = await fetch("/api/parse-file", { method: "POST", body: fd });
-      const raw = await res.text();
-      let data = {};
-      try { data = JSON.parse(raw); } catch (_) {
-        throw new Error("Máy chủ xử lý quá lâu. Bạn thử copy chữ dán trực tiếp vào ô nhé.");
-      }
-      if (!res.ok || !data.ok) throw new Error(data.error || "Không đọc được file này.");
-      return (data.raw_text || "").trim();
-    }
-
-    async function generateQuizFromTextbook() {
-      const box = document.getElementById("ai-source-in");
-      const status = document.getElementById("ai-gen-status");
-      const btn = document.getElementById("ai-gen-btn");
-      const text = (box.value || "").trim();
-      if (text.length < 80) {
-        status.style.color = "#b91c1c";
-        status.textContent = "⚠️ Hãy dán ít nhất một đoạn lý thuyết (trên 80 ký tự) hoặc chọn file giáo trình trước nhé.";
-        return;
-      }
-
-      const numQuestions = parseInt(document.getElementById("ai-num-q").value, 10) || 10;
-      const difficulty = document.getElementById("ai-diff").value || "trung bình";
-
-      btn.disabled = true;
-      const oldLabel = btn.textContent;
-      btn.textContent = "⏳ Mochi đang soạn đề...";
-      status.style.color = "var(--cocoa-soft)";
-      status.textContent = "🍡 Bé Mochi đang đọc bài giảng và viết câu hỏi, đợi khoảng 5–15 giây nha...";
-
-      try {
-        const res = await fetch("/api/generate-quiz", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text: text.slice(0, 15000), num_questions: numQuestions, difficulty }),
-        });
-        const raw = await res.text();
-        let data = {};
-        try { data = JSON.parse(raw); } catch (_) {
-          throw new Error("Máy chủ phản hồi chậm. Bạn thử chọn 5–10 câu rồi bấm lại nhé.");
-        }
-        if (!res.ok || !data.ok || !Array.isArray(data.questions) || !data.questions.length) {
-          throw new Error(data.error || "Chưa tạo được câu hỏi, bạn thử lại nhé.");
-        }
-
-        const letters = ["A", "B", "C", "D"];
-        const clean = (s) => String(s || "").replace(/\s+/g, " ").trim();
-        const formatted = data.questions.map((q, idx) => {
-          const opts = (q.options || []).slice(0, 4).map((o, i) => `${letters[i]}. ${clean(o)}`).join("\n");
-          const ans = letters[Math.max(0, Math.min(3, Number(q.answer_index) || 0))];
-          const exp = clean(q.explanation);
-          return `Câu ${idx + 1}: ${clean(q.prompt)}\n${opts}\nĐáp án: ${ans}${exp ? `\nGiải thích: ${exp}` : ""}`;
-        }).join("\n\n");
-
-        const pasteEl = document.getElementById("paste-in");
-        if (pasteEl) pasteEl.value = formatted;
-
-        status.style.color = "#15803d";
-        status.textContent = `✓ Đã soạn xong ${data.questions.length} câu!${data.warning ? " " + data.warning : ""}`;
-
-        if (typeof parsePaste === "function") {
-          await parsePaste();
-        }
-      } catch (err) {
-        status.style.color = "#b91c1c";
-        status.textContent = "⚠️ " + (err.message || "Lỗi kết nối tới Bé Mochi.");
-      } finally {
-        btn.disabled = false;
-        btn.textContent = oldLabel;
-      }
-    }
-
-    /* 2. XÓA TỪNG ĐỀ & XÓA TẤT CẢ LỊCH SỬ ĐỀ GẦN ĐÂY */
-    (function () {
-      const container = document.getElementById("recent-decks");
-      if (!container) return;
-
-      function findRecentKey() {
-        for (let i = 0; i < localStorage.length; i++) {
-          const k = localStorage.key(i);
-          if (!k) continue;
-          if (/recent|history|deck/i.test(k)) {
-            try {
-              const val = JSON.parse(localStorage.getItem(k) || "null");
-              if (Array.isArray(val)) return k;
-            } catch (_) {}
-          }
-        }
-        return null;
-      }
-
-      window.clearRecentDecks = function () {
-        const k = findRecentKey();
-        if (k) localStorage.removeItem(k);
-        container.innerHTML = '<span style="color:var(--cocoa-soft);font-size:13px">Chưa có đề nào gần đây.</span>';
-        if (typeof showToast === "function") showToast("Đã xóa lịch sử đề gần đây.");
-      };
-
-      const observer = new MutationObserver(() => {
-        const k = findRecentKey();
-        if (!k) return;
-        container.querySelectorAll("button, a, .recent-item").forEach((el) => {
-          if (el.dataset.hasDel) return;
-          el.dataset.hasDel = "1";
-          const x = document.createElement("span");
-          x.textContent = " ×";
-          x.title = "Xóa đề này";
-          x.style.cssText = "margin-left:6px;cursor:pointer;font-weight:800;opacity:.75";
-          x.addEventListener("click", (ev) => {
-            ev.stopPropagation();
-            ev.preventDefault();
-            const list = JSON.parse(localStorage.getItem(k) || "[]");
-            const idx = Array.from(container.children).indexOf(el);
-            const label = (el.textContent || "").replace(" ×", "").trim();
-            const next = list.filter((item, i) => {
-              const title = typeof item === "string" ? item : ((item && (item.title || item.name)) || "");
-              return title !== label && i !== idx;
-            });
-            localStorage.setItem(k, JSON.stringify(next));
-            el.remove();
-            if (!container.children.length) {
-              container.innerHTML = '<span style="color:var(--cocoa-soft);font-size:13px">Chưa có đề nào gần đây.</span>';
-            }
-          });
-          el.appendChild(x);
-        });
-      });
-
-      observer.observe(container, { childList: true, subtree: true });
-    })();
-
-    /* 3. TƯƠNG TÁC THẠCH MỀM, KÉO THẢ & XOAY 360° CHO BÉ MOCHI */
-    (function () {
-      const btn = document.getElementById("mochi-btn");
-      const bubble = document.getElementById("mochi-bubble");
-      if (!btn) return;
-
-      const dragLines = [
-        "Á á kéo nhẹ thôi nha~ 🍡",
-        "Ủa đưa Mochi đi đâu zậy?!",
-        "Chóng mặt quáaa 😵‍💫",
-        "Ơ kìa, đang ôm bút mà~ ✏️",
-        "Weee~ bay lên nào! ✨"
-      ];
-      const landLines = [
-        "Phù, hạ cánh an toàn~ 🌸",
-        "Đặt ở đây ấm ghê á!",
-        "Hết chóng mặt rùi, học tiếp nha~"
-      ];
-      const spinLines = [
-        "Xoay một vòng lấy hên nè~ ✨",
-        "Mochi múa một điệu cổ vũ bạn!",
-        "Ú òa~ 🍡"
-      ];
-
-      let bubbleTimer = null;
-      function sayMochi(text, ms = 2200) {
-        if (!bubble) return;
-        bubble.textContent = text;
-        bubble.style.display = "block";
-        clearTimeout(bubbleTimer);
-        bubbleTimer = setTimeout(() => {
-          bubble.style.display = "none";
-        }, ms);
-      }
-
-      function triggerSpin(withText = false) {
-        btn.classList.remove("is-spinning");
-        void btn.offsetWidth;
-        btn.classList.add("is-spinning");
-        if (withText) {
-          sayMochi(spinLines[Math.floor(Math.random() * spinLines.length)], 2000);
-        }
-        setTimeout(() => btn.classList.remove("is-spinning"), 900);
-      }
-
-      let pointerDown = false;
-      let moved = false;
-      let lastX = 0, lastY = 0, startX = 0, startY = 0, totalDist = 0;
-
-      btn.addEventListener("pointerdown", (e) => {
-        pointerDown = true;
-        moved = false;
-        startX = lastX = e.clientX;
-        startY = lastY = e.clientY;
-        totalDist = 0;
-        btn.classList.remove("is-landing");
-        btn.style.transform = "scale(1.1, 0.9)";
-      });
-
-      window.addEventListener("pointermove", (e) => {
-        if (!pointerDown) return;
-        const dx = e.clientX - lastX;
-        const dy = e.clientY - lastY;
-        const distFromStart = Math.hypot(e.clientX - startX, e.clientY - startY);
-        totalDist += Math.hypot(dx, dy);
-        lastX = e.clientX;
-        lastY = e.clientY;
-
-        if (distFromStart > 8) {
-          if (!moved) {
-            moved = true;
-            btn.classList.add("is-dragging");
-            sayMochi(dragLines[Math.floor(Math.random() * dragLines.length)], 3000);
-          }
-          const tilt = Math.max(-28, Math.min(28, dx * 1.4));
-          const speed = Math.min(0.18, Math.hypot(dx, dy) * 0.008);
-          btn.style.transform = `rotate(${tilt}deg) scale(${(1 + speed).toFixed(2)}, ${(1 - speed * 0.7).toFixed(2)})`;
-        }
-      });
-
-      window.addEventListener("pointerup", () => {
-        if (!pointerDown) return;
-        pointerDown = false;
-        btn.style.transform = "";
-
-        if (moved) {
-          btn.classList.remove("is-dragging");
-          btn.classList.add("is-landing");
-          setTimeout(() => btn.classList.remove("is-landing"), 650);
-
-          if (totalDist > 380) {
-            triggerSpin(false);
-            sayMochi("Ui chao xoay mòng mòng luôn á~ 😵‍💫", 2400);
-          } else {
-            sayMochi(landLines[Math.floor(Math.random() * landLines.length)], 2000);
-          }
-        }
-      });
-
-      btn.addEventListener("dblclick", (e) => {
-        e.stopPropagation();
-        triggerSpin(true);
-      });
-
-      setInterval(() => {
-        if (!pointerDown && !document.hidden) {
-          triggerSpin(false);
-        }
-      }, 25000);
-    })();
-  </script>
-</body>
-</html>
+      status.text
