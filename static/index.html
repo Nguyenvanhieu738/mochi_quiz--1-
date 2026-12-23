@@ -238,6 +238,8 @@
     }
 
     .ai-drop-box {
+      position: relative;
+      z-index: 2;
       border: 2px dashed var(--matcha) !important;
       background: rgba(255, 255, 255, 0.68);
       border-radius: 16px;
@@ -257,6 +259,9 @@
 
     /* KHUNG KÉO THẢ & Ô DÁN ĐỀ THU GỌN */
     .drop-zone {
+      position: relative;
+      z-index: 2;
+      cursor: pointer;
       background: var(--pink-soft) !important;
       border: 2px dashed #ebb3c1 !important;
       border-radius: 16px !important;
@@ -630,7 +635,7 @@
             <div style="color:var(--cocoa-soft);font-size:12.5px;margin-top:3px">
               Tự sửa lỗi dính chữ tiếng Việt • Lọc sạch tiêu đề chương/mục lục • Lấy đáp án ở dưới mỗi câu
             </div>
-            <input type="file" id="file-in" accept=".docx,.pdf,.txt,.json" class="hidden" />
+            <input type="file" id="file-in" accept=".docx,.pdf,.txt,.json" class="hidden" onclick="event.stopPropagation()" />
           </div>
 
           <div class="format-banner">
@@ -657,11 +662,11 @@
               Đọc file trực tiếp trên máy bạn (hỗ trợ cả file nặng) rồi nhờ Bé Mochi ra câu hỏi kèm giải thích~
             </div>
 
-            <div class="ai-drop-box" onclick="document.getElementById('ai-file-in').click()">
+            <div class="ai-drop-box" id="ai-drop-box">
               <div style="font-size:22px;margin-bottom:2px">📗</div>
               <div style="font-weight:800;font-size:13.5px">Chọn file giáo trình (.docx, .pdf, .txt)</div>
               <div style="font-size:11.8px;color:var(--cocoa-soft);margin-top:2px">Đọc siêu nhanh ngay trên trình duyệt, không lo lỗi giới hạn dung lượng</div>
-              <input type="file" id="ai-file-in" accept=".docx,.pdf,.txt" class="hidden" onchange="extractTextbookFile(this)" />
+              <input type="file" id="ai-file-in" accept=".docx,.pdf,.txt" class="hidden" onclick="event.stopPropagation()" onchange="extractTextbookFile(this)" />
             </div>
 
             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px">
@@ -683,4 +688,34 @@
               </label>
             </div>
 
-            <textarea id="ai-source-in" class="paste-area" rows="3" placeholder="
+            <textarea id="ai-source-in" class="paste-area" rows="3" placeholder="Hoặc dán trực tiếp đoạn lý thuyết, slide, ghi chép bài học vào đây..."></textarea>
+
+            <div style="margin-top:10px;display:flex;flex-direction:column;gap:6px">
+              <button class="btn matcha-btn" id="ai-gen-btn" type="button" style="width:100%;justify-content:center" onclick="generateQuizFromTextbook()">
+                ✨ Nhờ Bé Mochi soạn đề
+              </button>
+              <span id="ai-gen-status" style="font-size:12.5px;color:var(--cocoa-soft);line-height:1.35"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ĐỀ ĐÃ MỞ GẦN ĐÂY -->
+      <div class="card recent-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap">
+          <div style="font-weight:800;font-size:14.5px">🕘 Đề đã mở gần đây</div>
+          <button class="btn small" type="button" onclick="clearRecentDecks()">🗑️ Xóa tất cả</button>
+        </div>
+        <div id="recent-decks" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: LÀM BÀI -->
+    <section id="panel-qz" class="hidden">
+      <div class="quiz-grid-layout">
+        <div>
+          <div class="card toolbar-card no-print">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+              <div class="mode-switch">
+                <button class="mode-btn active" id="mode-single-btn" onclick="setMode('single')">1️⃣ Từng câu</button>
+                <button class="mode-btn" id="mode-batch-btn" onclick="setMode('batch')">📋 Nộp 1 thể</
