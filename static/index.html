@@ -485,9 +485,8 @@
     }
   </style>
 
-  <!-- CSS TRÌNH ĐỌC FILE PDF THUẦN (ĐỒNG BỘ 2.5D JELLY + SÁNG/TỐI) -->
+  <!-- CSS TRÌNH ĐỌC FILE PDF THUẦN (ĐỌC DỌC + TỐI ƯU NÉT/MƯỢT + 2.5D JELLY) -->
   <style id="mochi-pdf-style">
-    /* Nút nằm cạnh tab Nhập đề / Làm bài nhưng dùng class riêng để không xung đột app.js */
     .mochi-pdf-nav-btn {
       font-family: inherit;
       font-size: 14px;
@@ -544,7 +543,7 @@
     }
 
     .mochi-pdf-window {
-      width: min(1180px, 100%);
+      width: min(1220px, 100%);
       height: min(94vh, 960px);
       background: var(--paper);
       color: var(--cocoa);
@@ -576,6 +575,7 @@
     }
     .mochi-pdf-group {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 6px;
       min-width: 0;
@@ -587,7 +587,7 @@
       justify-content: center;
       gap: 4px;
       font-family: inherit;
-      font-size: 13px;
+      font-size: 12.8px;
       font-weight: 700;
       line-height: 1;
       color: var(--cocoa);
@@ -648,7 +648,7 @@
       font-size: 13px;
       font-weight: 700;
       color: var(--cocoa-soft);
-      max-width: 195px;
+      max-width: 185px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -683,7 +683,7 @@
     .mochi-pdf-zoom {
       min-width: 44px;
       text-align: center;
-      font-size: 12.8px;
+      font-size: 12.6px;
       font-weight: 800;
       color: var(--cocoa-soft);
     }
@@ -711,15 +711,14 @@
     .mochi-pdf-stage {
       flex: 1;
       overflow: auto;
-      padding: 18px;
-      display: flex;
-      align-items: flex-start;
-      justify-content: flex-start;
+      padding: 16px 14px 28px;
       background-color: var(--bg-cream);
       background-image: radial-gradient(var(--dot-color) 1.4px, transparent 1.4px);
       background-size: 20px 20px;
+      overscroll-behavior: contain;
       touch-action: pan-x pan-y;
       -webkit-overflow-scrolling: touch;
+      will-change: scroll-position;
     }
     .mochi-pdf-stage.is-dragover {
       outline: 3px dashed var(--pink);
@@ -728,12 +727,12 @@
     }
 
     .mochi-pdf-empty[hidden],
-    .mochi-pdf-canvas[hidden] {
+    .mochi-pdf-pages[hidden] {
       display: none !important;
     }
     .mochi-pdf-empty {
-      margin: auto;
-      max-width: 440px;
+      margin: 40px auto;
+      max-width: 460px;
       text-align: center;
       color: var(--cocoa-soft);
       padding: 28px 24px;
@@ -754,19 +753,78 @@
     .mochi-pdf-empty small {
       display: block;
       font-size: 12.5px;
-      line-height: 1.5;
+      line-height: 1.55;
+    }
+
+    /* Cột xếp trang dọc: căn giữa khi vừa khung, vẫn cuộn ngang mượt khi zoom lớn */
+    .mochi-pdf-pages {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      min-width: min-content;
+      margin: 0 auto;
+    }
+
+    .mochi-pdf-page-slot {
+      position: relative;
+      flex-shrink: 0;
+      background: #ffffff;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 8px 22px rgba(74, 55, 45, 0.16);
+      contain: layout style paint;
+    }
+    [data-theme="dark"] .mochi-pdf-page-slot {
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+    }
+
+    .mochi-pdf-slot-hint {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: #a6958b;
+      background: linear-gradient(180deg, #fffdf9 0%, #f8f1e7 100%);
+      pointer-events: none;
+    }
+    .mochi-pdf-page-slot.has-canvas .mochi-pdf-slot-hint {
+      display: none;
     }
 
     .mochi-pdf-canvas {
       display: block;
-      margin: 0 auto;
-      flex-shrink: 0;
+      width: 100%;
+      height: 100%;
       background: #ffffff;
-      border-radius: 10px;
-      box-shadow: 0 10px 26px rgba(74, 55, 45, 0.18);
     }
-    .mochi-pdf-canvas.is-inverted {
+    .mochi-pdf-pages.is-inverted .mochi-pdf-canvas {
       filter: invert(0.88) hue-rotate(180deg);
+    }
+    .mochi-pdf-pages.is-inverted .mochi-pdf-slot-hint {
+      background: #241f1c;
+      color: #9e8f85;
+    }
+
+    .mochi-pdf-slot-num {
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(74, 55, 45, 0.56);
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 700;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+    .mochi-pdf-page-slot:hover .mochi-pdf-slot-num {
+      opacity: 1;
     }
 
     @media (max-width: 720px) {
@@ -786,14 +844,17 @@
         gap: 6px;
       }
       .mochi-pdf-btn {
-        font-size: 12px;
+        font-size: 11.8px;
         padding: 6px 8px;
       }
       .mochi-pdf-filename {
-        max-width: 125px;
+        max-width: 120px;
       }
       .mochi-pdf-stage {
-        padding: 10px;
+        padding: 10px 6px 24px;
+      }
+      .mochi-pdf-pages {
+        gap: 10px;
       }
     }
   </style>
@@ -1114,13 +1175,15 @@
             / <span id="mochi-pdf-page-count">0</span>
           </span>
           <button type="button" class="mochi-pdf-btn" id="mochi-pdf-next-btn" disabled title="Trang sau (→)">▶</button>
+          <button type="button" class="mochi-pdf-btn mochi-pdf-btn-active" id="mochi-pdf-mode-btn" title="Chuyển giữa cuộn dọc liên tục và từng trang">↕ Đọc dọc</button>
         </div>
 
         <div class="mochi-pdf-group">
           <button type="button" class="mochi-pdf-btn" id="mochi-pdf-zoom-out-btn" disabled title="Thu nhỏ (-)">−</button>
           <span id="mochi-pdf-zoom-label" class="mochi-pdf-zoom">100%</span>
           <button type="button" class="mochi-pdf-btn" id="mochi-pdf-zoom-in-btn" disabled title="Phóng to (+)">+</button>
-          <button type="button" class="mochi-pdf-btn" id="mochi-pdf-fit-btn" disabled title="Vừa chiều ngang">Vừa ngang</button>
+          <button type="button" class="mochi-pdf-btn" id="mochi-pdf-fit-btn" disabled title="Vừa chiều ngang (tự co giãn theo khung)">Vừa ngang</button>
+          <button type="button" class="mochi-pdf-btn mochi-pdf-btn-active" id="mochi-pdf-quality-btn" title="Đổi độ nét hiển thị (HD / Cân bằng / Nhẹ)">✨ HD</button>
           <button type="button" class="mochi-pdf-btn" id="mochi-pdf-rotate-btn" disabled title="Xoay 90° (R)">↻</button>
           <button type="button" class="mochi-pdf-btn" id="mochi-pdf-invert-btn" title="Đảo màu trang để đọc ban đêm">🌓</button>
           <button type="button" class="mochi-pdf-btn" id="mochi-pdf-full-btn" title="Phóng rộng / thu gọn khung đọc">⛶</button>
@@ -1135,11 +1198,11 @@
           <div class="mochi-pdf-empty-icon">📖</div>
           <p><strong>Kéo thả file PDF vào đây</strong> hoặc bấm <em>Chọn PDF</em></p>
           <small>
-            Đọc trực tiếp ngay trên máy (không tải lên server)<br />
-            Tự nhớ trang đang đọc &amp; góc xoay • Phím ← / → lật trang • Ctrl + cuộn để zoom • R xoay trang
+            Mặc định <strong>cuộn dọc liên tục</strong>, tự tải trang trước khi bạn cuộn tới<br />
+            Tự nhớ trang &amp; góc xoay • Cuộn hoặc ↑/↓ để đọc dọc • ←/→ nhảy trang • Ctrl + cuộn để zoom • R xoay
           </small>
         </div>
-        <canvas id="mochi-pdf-canvas" class="mochi-pdf-canvas" hidden></canvas>
+        <div id="mochi-pdf-pages" class="mochi-pdf-pages" hidden></div>
       </div>
     </div>
   </div>
@@ -1506,7 +1569,7 @@
       }, 25000);
     })();
 
-    /* 4. TRÌNH ĐỌC FILE PDF THUẦN (CHẠY TRỰC TIẾP TRÊN TRÌNH DUYỆT) */
+    /* 4. TRÌNH ĐỌC FILE PDF THUẦN (CUỘN DỌC LIÊN TỤC + HI-DPI SẮC NÉT + LAZY RENDER MƯỢT) */
     (function () {
       const openBtn = document.getElementById("mochi-pdf-open-btn");
       const modal = document.getElementById("mochi-pdf-modal");
@@ -1518,9 +1581,11 @@
       const nextBtn = document.getElementById("mochi-pdf-next-btn");
       const pageInput = document.getElementById("mochi-pdf-page-in");
       const pageCountEl = document.getElementById("mochi-pdf-page-count");
+      const modeBtn = document.getElementById("mochi-pdf-mode-btn");
       const zoomOutBtn = document.getElementById("mochi-pdf-zoom-out-btn");
       const zoomInBtn = document.getElementById("mochi-pdf-zoom-in-btn");
       const fitBtn = document.getElementById("mochi-pdf-fit-btn");
+      const qualityBtn = document.getElementById("mochi-pdf-quality-btn");
       const rotateBtn = document.getElementById("mochi-pdf-rotate-btn");
       const invertBtn = document.getElementById("mochi-pdf-invert-btn");
       const fullBtn = document.getElementById("mochi-pdf-full-btn");
@@ -1528,23 +1593,66 @@
       const statusEl = document.getElementById("mochi-pdf-status");
       const stageEl = document.getElementById("mochi-pdf-stage");
       const emptyEl = document.getElementById("mochi-pdf-empty");
-      const canvas = document.getElementById("mochi-pdf-canvas");
-      const ctx = canvas ? canvas.getContext("2d") : null;
+      const pagesEl = document.getElementById("mochi-pdf-pages");
 
-      if (!openBtn || !modal || !win || !ctx) return;
+      if (!openBtn || !modal || !win || !pagesEl || !stageEl) return;
 
       const INVERT_KEY = "mochi_pdf_invert";
+      const MODE_KEY = "mochi_pdf_mode";
+      const QUALITY_KEY = "mochi_pdf_quality";
+      const QUALITY_ORDER = ["sharp", "balanced", "lite"];
+      const QUALITY_META = {
+        sharp: { label: "✨ HD", active: true, title: "Độ nét: Cao (khuyên dùng)" },
+        balanced: { label: "⚡ Cân bằng", active: false, title: "Độ nét: Cân bằng (mượt)" },
+        lite: { label: "🍃 Nhẹ", active: false, title: "Độ nét: Nhẹ (tiết kiệm RAM)" },
+      };
+
+      const isMobile = /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      const isLowMem = typeof navigator.deviceMemory === "number" && navigator.deviceMemory <= 4;
+
       let pdfDoc = null;
       let loadingTask = null;
-      let renderTask = null;
-      let renderSeq = 0;
+      let docGen = 0;
+      let viewGen = 0;
+
+      let viewMode = "scroll"; // "scroll" (đọc dọc) | "single" (từng trang)
+      let qualityMode = isMobile && isLowMem ? "balanced" : "sharp";
       let currentPage = 1;
       let currentScale = 1.0;
       let currentRotation = 0;
+      let isFitWidth = true;
       let storageKey = null;
       let prevBodyOverflow = "";
+
+      let defaultPageInfo = { w: 595, h: 842, rotate: 0 };
+      let pageBaseSizes = new Map();
+      let slotMap = new Map();
+      let strictVisiblePages = new Set();
+      let nearVisiblePages = new Set();
+      let renderedPages = new Set();
+      let renderQueue = [];
+      let isDraining = false;
+      let activeRenderTask = null;
+      let activeRenderPage = 0;
+
+      let nearObserver = null;
+      let strictObserver = null;
+      let resizeObserver = null;
+
       let statusTimer = null;
+      let saveTimer = null;
+      let scrollRaf = 0;
+      let zoomDebounceTimer = null;
+      let resizeTimer = null;
+      let suppressScrollSync = false;
       let dragDepth = 0;
+
+      try {
+        const savedMode = localStorage.getItem(MODE_KEY);
+        if (savedMode === "scroll" || savedMode === "single") viewMode = savedMode;
+        const savedQ = localStorage.getItem(QUALITY_KEY);
+        if (savedQ && QUALITY_META[savedQ]) qualityMode = savedQ;
+      } catch (_) {}
 
       function setStatus(message, isError = false, autoHideMs = 0) {
         clearTimeout(statusTimer);
@@ -1565,8 +1673,21 @@
       function applyInvertPref() {
         let on = false;
         try { on = localStorage.getItem(INVERT_KEY) === "1"; } catch (_) {}
-        canvas.classList.toggle("is-inverted", on);
+        pagesEl.classList.toggle("is-inverted", on);
         invertBtn.classList.toggle("mochi-pdf-btn-active", on);
+      }
+
+      function updateModeBtn() {
+        const isScroll = viewMode === "scroll";
+        modeBtn.textContent = isScroll ? "↕ Đọc dọc" : "↔ Từng trang";
+        modeBtn.classList.toggle("mochi-pdf-btn-active", isScroll);
+      }
+
+      function updateQualityBtn() {
+        const meta = QUALITY_META[qualityMode];
+        qualityBtn.textContent = meta.label;
+        qualityBtn.title = meta.title;
+        qualityBtn.classList.toggle("mochi-pdf-btn-active", meta.active);
       }
 
       function updateControls() {
@@ -1577,18 +1698,26 @@
         zoomOutBtn.disabled = !hasDoc || currentScale <= 0.45;
         zoomInBtn.disabled = !hasDoc || currentScale >= 2.95;
         fitBtn.disabled = !hasDoc;
+        fitBtn.classList.toggle("mochi-pdf-btn-active", hasDoc && isFitWidth);
         rotateBtn.disabled = !hasDoc;
-        pageInput.value = hasDoc ? String(currentPage) : "1";
+        if (document.activeElement !== pageInput) {
+          pageInput.value = hasDoc ? String(currentPage) : "1";
+        }
         pageInput.max = hasDoc ? String(pdfDoc.numPages) : "1";
         pageCountEl.textContent = hasDoc ? String(pdfDoc.numPages) : "0";
         zoomLabel.textContent = `${Math.round(currentScale * 100)}%`;
+        updateModeBtn();
+        updateQualityBtn();
       }
 
-      function saveProgress() {
+      function saveProgressSoon() {
         if (!storageKey) return;
-        try {
-          localStorage.setItem(storageKey, JSON.stringify({ page: currentPage, rot: currentRotation }));
-        } catch (_) {}
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => {
+          try {
+            localStorage.setItem(storageKey, JSON.stringify({ page: currentPage, rot: currentRotation }));
+          } catch (_) {}
+        }, 240);
       }
 
       function loadProgress(key, maxPages) {
@@ -1606,67 +1735,498 @@
         return { page: 1, rot: 0 };
       }
 
+      function getEffectiveSize(pageNum) {
+        const info = pageBaseSizes.get(pageNum) || defaultPageInfo;
+        const totalRot = (((info.rotate || 0) + currentRotation) % 360 + 360) % 360;
+        const swap = totalRot === 90 || totalRot === 270;
+        const baseW = swap ? info.h : info.w;
+        const baseH = swap ? info.w : info.h;
+        return {
+          totalRot,
+          baseW,
+          baseH,
+          cssW: Math.max(1, Math.round(baseW * currentScale)),
+          cssH: Math.max(1, Math.round(baseH * currentScale)),
+        };
+      }
+
+      function getMaxCanvasPixels() {
+        if (qualityMode === "lite") return 4000000;
+        if (isMobile || isLowMem) return qualityMode === "sharp" ? 9000000 : 6000000;
+        return qualityMode === "sharp" ? 16000000 : 12000000;
+      }
+
+      /* Tính tỉ lệ điểm ảnh (supersampling thông minh + giới hạn VRAM tránh crash Safari/mobile) */
+      function getOutputScale(cssW, cssH) {
+        const dpr = window.devicePixelRatio || 1;
+        let target;
+        if (qualityMode === "sharp") {
+          target = Math.max(1.75, Math.min(dpr * 1.25, 2.5));
+        } else if (qualityMode === "balanced") {
+          target = Math.max(1.25, Math.min(dpr, 2.0));
+        } else {
+          target = 1.0;
+        }
+        const maxPixels = getMaxCanvasPixels();
+        const cap = Math.sqrt(maxPixels / Math.max(1, cssW * cssH));
+        return Math.max(0.75, Math.min(target, cap));
+      }
+
       async function computeFitScale(pageNum, rotOffset) {
         if (!pdfDoc) return 1.0;
-        const page = await pdfDoc.getPage(pageNum);
-        const totalRot = ((page.rotate || 0) + rotOffset) % 360;
-        const baseViewport = page.getViewport({ scale: 1, rotation: totalRot });
+        let info = pageBaseSizes.get(pageNum);
+        if (!info) {
+          const page = await pdfDoc.getPage(pageNum);
+          const vp0 = page.getViewport({ scale: 1, rotation: 0 });
+          info = { w: vp0.width, h: vp0.height, rotate: page.rotate || 0 };
+          pageBaseSizes.set(pageNum, info);
+        }
+        const totalRot = (((info.rotate || 0) + rotOffset) % 360 + 360) % 360;
+        const baseW = totalRot === 90 || totalRot === 270 ? info.h : info.w;
         const stageStyle = getComputedStyle(stageEl);
         const padX = parseFloat(stageStyle.paddingLeft) + parseFloat(stageStyle.paddingRight);
-        const availWidth = Math.max(240, stageEl.clientWidth - padX - 8);
-        const ratio = availWidth / baseViewport.width;
+        const availW = Math.max(240, stageEl.clientWidth - padX - 8);
+        const ratio = availW / Math.max(1, baseW);
         return Math.min(2.2, Math.max(0.5, Number(ratio.toFixed(2))));
       }
 
-      async function renderPage(num) {
-        if (!pdfDoc) return;
-        const mySeq = ++renderSeq;
-        if (renderTask) {
-          try { renderTask.cancel(); } catch (_) {}
-          renderTask = null;
+      function releaseCanvas(canvas) {
+        if (!canvas) return;
+        canvas.width = 0;
+        canvas.height = 0;
+        canvas.remove();
+      }
+
+      function clearSlotCanvas(pageNum) {
+        const slot = slotMap.get(pageNum);
+        if (!slot) return;
+        slot.querySelectorAll("canvas").forEach(releaseCanvas);
+        slot.classList.remove("has-canvas");
+        delete slot.dataset.renderedGen;
+        renderedPages.delete(pageNum);
+      }
+
+      function evictFarPages(centerPage) {
+        if (viewMode !== "scroll") return;
+        const keepRadius = qualityMode === "lite" ? 2 : 4;
+        for (const p of Array.from(renderedPages)) {
+          if (Math.abs(p - centerPage) <= keepRadius) continue;
+          if (strictVisiblePages.has(p) || p === activeRenderPage) continue;
+          if (renderQueue.includes(p)) continue;
+          clearSlotCanvas(p);
         }
+      }
 
-        currentPage = Math.min(pdfDoc.numPages, Math.max(1, num));
-        updateControls();
-        saveProgress();
+      function updateAllSlotSizes() {
+        for (const [p, slot] of slotMap.entries()) {
+          const { cssW, cssH } = getEffectiveSize(p);
+          slot.style.width = `${cssW}px`;
+          slot.style.height = `${cssH}px`;
+        }
+      }
 
+      function disconnectObservers() {
+        if (nearObserver) {
+          nearObserver.disconnect();
+          nearObserver = null;
+        }
+        if (strictObserver) {
+          strictObserver.disconnect();
+          strictObserver = null;
+        }
+      }
+
+      function cancelActiveRender() {
+        if (activeRenderTask) {
+          try { activeRenderTask.cancel(); } catch (_) {}
+          activeRenderTask = null;
+          activeRenderPage = 0;
+        }
+      }
+
+      function enqueuePage(pageNum, highPriority = false) {
+        if (!pdfDoc || !slotMap.has(pageNum)) return;
+        const slot = slotMap.get(pageNum);
+        if (slot.dataset.renderedGen === String(viewGen)) return;
+        if (activeRenderPage === pageNum) return;
+
+        const existingIdx = renderQueue.indexOf(pageNum);
+        if (existingIdx !== -1) {
+          if (highPriority) {
+            renderQueue.splice(existingIdx, 1);
+            renderQueue.unshift(pageNum);
+          }
+          return;
+        }
+        if (highPriority) {
+          renderQueue.unshift(pageNum);
+        } else {
+          renderQueue.push(pageNum);
+        }
+        drainQueue();
+      }
+
+      function sortQueueByPriority() {
+        renderQueue.sort((a, b) => {
+          const av = strictVisiblePages.has(a) ? 0 : 1;
+          const bv = strictVisiblePages.has(b) ? 0 : 1;
+          if (av !== bv) return av - bv;
+          return Math.abs(a - currentPage) - Math.abs(b - currentPage);
+        });
+      }
+
+      function enqueueAround(centerPage) {
+        if (!pdfDoc) return;
+        if (viewMode === "single") {
+          enqueuePage(centerPage, true);
+          return;
+        }
+        const candidates = new Set([centerPage]);
+        for (const p of strictVisiblePages) candidates.add(p);
+        for (const p of nearVisiblePages) candidates.add(p);
+        if (centerPage + 1 <= pdfDoc.numPages) candidates.add(centerPage + 1);
+        if (centerPage - 1 >= 1) candidates.add(centerPage - 1);
+
+        const sorted = Array.from(candidates).sort((a, b) => {
+          const av = strictVisiblePages.has(a) ? 0 : 1;
+          const bv = strictVisiblePages.has(b) ? 0 : 1;
+          if (av !== bv) return av - bv;
+          return Math.abs(a - centerPage) - Math.abs(b - centerPage);
+        });
+        for (const p of sorted) enqueuePage(p, false);
+        sortQueueByPriority();
+        drainQueue();
+      }
+
+      async function renderSingleSlot(pageNum, myDocGen, myViewGen) {
+        const slot = slotMap.get(pageNum);
+        if (!slot || !slot.isConnected || !pdfDoc) return;
+
+        let tmpCanvas = null;
         try {
-          const page = await pdfDoc.getPage(currentPage);
-          if (mySeq !== renderSeq || !pdfDoc) return;
+          const page = await pdfDoc.getPage(pageNum);
+          if (myDocGen !== docGen || myViewGen !== viewGen || !slot.isConnected) return;
 
-          const dpr = Math.min(window.devicePixelRatio || 1, 2);
-          const totalRot = ((page.rotate || 0) + currentRotation) % 360;
+          const vp0 = page.getViewport({ scale: 1, rotation: 0 });
+          const oldInfo = pageBaseSizes.get(pageNum);
+          const newInfo = { w: vp0.width, h: vp0.height, rotate: page.rotate || 0 };
+          pageBaseSizes.set(pageNum, newInfo);
+
+          const { totalRot, cssW, cssH } = getEffectiveSize(pageNum);
+          if (!oldInfo || Math.abs(oldInfo.w - newInfo.w) > 0.5 || Math.abs(oldInfo.h - newInfo.h) > 0.5) {
+            slot.style.width = `${cssW}px`;
+            slot.style.height = `${cssH}px`;
+          }
+
+          const outScale = getOutputScale(cssW, cssH);
+          const pixelW = Math.max(1, Math.round(cssW * outScale));
+          const pixelH = Math.max(1, Math.round(cssH * outScale));
           const viewport = page.getViewport({ scale: currentScale, rotation: totalRot });
 
-          canvas.width = Math.floor(viewport.width * dpr);
-          canvas.height = Math.floor(viewport.height * dpr);
-          canvas.style.width = `${Math.floor(viewport.width)}px`;
-          canvas.style.height = `${Math.floor(viewport.height)}px`;
+          tmpCanvas = document.createElement("canvas");
+          tmpCanvas.className = "mochi-pdf-canvas";
+          tmpCanvas.width = pixelW;
+          tmpCanvas.height = pixelH;
 
-          ctx.setTransform(1, 0, 0, 1, 0, 0);
-          const transform = dpr !== 1 ? [dpr, 0, 0, dpr, 0, 0] : null;
+          const ctx = tmpCanvas.getContext("2d", { alpha: false });
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, pixelW, pixelH);
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = "high";
 
-          emptyEl.hidden = true;
-          canvas.hidden = false;
+          const transform = [pixelW / viewport.width, 0, 0, pixelH / viewport.height, 0, 0];
+          const task = page.render({
+            canvasContext: ctx,
+            viewport,
+            transform,
+            background: "#ffffff",
+            intent: "display",
+          });
 
-          const task = page.render({ canvasContext: ctx, viewport, transform });
-          renderTask = task;
+          activeRenderTask = task;
+          activeRenderPage = pageNum;
           await task.promise;
 
-          if (mySeq === renderSeq) {
-            renderTask = null;
+          if (myDocGen !== docGen || myViewGen !== viewGen || !slot.isConnected) {
+            releaseCanvas(tmpCanvas);
+            return;
           }
+
+          // Tráo canvas mới đã vẽ xong vào slot -> không bị nháy trắng
+          const oldCanvases = Array.from(slot.querySelectorAll("canvas"));
+          slot.insertBefore(tmpCanvas, slot.firstChild);
+          oldCanvases.forEach(releaseCanvas);
+          slot.classList.add("has-canvas");
+          slot.dataset.renderedGen = String(myViewGen);
+          renderedPages.add(pageNum);
+          tmpCanvas = null;
         } catch (err) {
+          if (tmpCanvas) releaseCanvas(tmpCanvas);
           if (err && err.name === "RenderingCancelledException") return;
-          setStatus("Không thể hiển thị trang này. Bạn thử bấm tải lại hoặc chọn file khác nhé.", true);
+          setStatus(`Không hiển thị được trang ${pageNum}. Bạn thử đổi chế độ Nhẹ hoặc tải lại file nhé.`, true, 3000);
+        } finally {
+          if (activeRenderPage === pageNum) {
+            activeRenderTask = null;
+            activeRenderPage = 0;
+          }
+        }
+      }
+
+      async function drainQueue() {
+        if (isDraining || !pdfDoc) return;
+        isDraining = true;
+        try {
+          while (renderQueue.length > 0 && pdfDoc) {
+            sortQueueByPriority();
+            const nextPage = renderQueue.shift();
+            const slot = slotMap.get(nextPage);
+            if (!slot || !slot.isConnected) continue;
+            if (slot.dataset.renderedGen === String(viewGen)) continue;
+
+            // Nhường 1 khung hình để thao tác cuộn luôn mượt
+            await new Promise((r) => requestAnimationFrame(r));
+            if (!pdfDoc) break;
+            if (slot.dataset.renderedGen === String(viewGen)) continue;
+
+            await renderSingleSlot(nextPage, docGen, viewGen);
+            evictFarPages(currentPage);
+          }
+        } finally {
+          isDraining = false;
+          if (renderQueue.length > 0 && pdfDoc) drainQueue();
+        }
+      }
+
+      function refreshVisibleRenders() {
+        if (!pdfDoc) return;
+        viewGen++;
+        cancelActiveRender();
+        renderQueue = [];
+        enqueueAround(currentPage);
+      }
+
+      function createSlotElement(pageNum) {
+        const slot = document.createElement("div");
+        slot.className = "mochi-pdf-page-slot";
+        slot.dataset.page = String(pageNum);
+        const { cssW, cssH } = getEffectiveSize(pageNum);
+        slot.style.width = `${cssW}px`;
+        slot.style.height = `${cssH}px`;
+
+        const hint = document.createElement("div");
+        hint.className = "mochi-pdf-slot-hint";
+        hint.textContent = `Trang ${pageNum}`;
+
+        const badge = document.createElement("div");
+        badge.className = "mochi-pdf-slot-num";
+        badge.textContent = `${pageNum}`;
+
+        slot.appendChild(hint);
+        slot.appendChild(badge);
+        return slot;
+      }
+
+      function scrollToPage(pageNum, behavior = "auto") {
+        if (!pdfDoc) return;
+        const target = Math.min(pdfDoc.numPages, Math.max(1, pageNum));
+        if (viewMode === "single") {
+          if (target !== currentPage || slotMap.size !== 1) {
+            rebuildStage(target);
+          } else {
+            stageEl.scrollTop = 0;
+          }
+          return;
+        }
+        const slot = slotMap.get(target);
+        if (!slot) return;
+        const stageRect = stageEl.getBoundingClientRect();
+        const slotRect = slot.getBoundingClientRect();
+        const top = Math.max(0, stageEl.scrollTop + (slotRect.top - stageRect.top) - 10);
+        currentPage = target;
+        updateControls();
+        saveProgressSoon();
+        stageEl.scrollTo({ top, behavior });
+        enqueueAround(target);
+      }
+
+      function syncCurrentPageFromScroll() {
+        if (!pdfDoc || viewMode !== "scroll" || suppressScrollSync) return;
+        const total = pdfDoc.numPages;
+        if (total <= 0) return;
+
+        const stageRect = stageEl.getBoundingClientRect();
+        const probeY = stageRect.top + stageRect.height * 0.28;
+
+        // Tìm nhị phân vị trí trang hiện tại -> O(log N), không gây giật khi tài liệu dài
+        let lo = 1;
+        let hi = total;
+        let found = total;
+        while (lo <= hi) {
+          const mid = (lo + hi) >> 1;
+          const slot = slotMap.get(mid);
+          if (!slot) break;
+          if (slot.getBoundingClientRect().bottom >= probeY) {
+            found = mid;
+            hi = mid - 1;
+          } else {
+            lo = mid + 1;
+          }
+        }
+
+        if (found !== currentPage) {
+          currentPage = found;
+          updateControls();
+          saveProgressSoon();
+          evictFarPages(found);
+        }
+      }
+
+      function setupObservers() {
+        disconnectObservers();
+        if (viewMode !== "scroll") return;
+
+        strictObserver = new IntersectionObserver(
+          (entries) => {
+            let needBoost = false;
+            for (const entry of entries) {
+              const p = parseInt(entry.target.dataset.page, 10);
+              if (entry.isIntersecting) {
+                strictVisiblePages.add(p);
+                needBoost = true;
+              } else {
+                strictVisiblePages.delete(p);
+              }
+            }
+            if (needBoost) {
+              // Hủy render trang khuất xa nếu người dùng vừa kéo scrollbar tới trang khác
+              if (activeRenderPage && !strictVisiblePages.has(activeRenderPage)) {
+                cancelActiveRender();
+              }
+              for (const p of strictVisiblePages) enqueuePage(p, true);
+              sortQueueByPriority();
+              drainQueue();
+            }
+          },
+          { root: stageEl, rootMargin: "60px 0px 60px 0px", threshold: 0.01 }
+        );
+
+        nearObserver = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              const p = parseInt(entry.target.dataset.page, 10);
+              if (entry.isIntersecting) {
+                nearVisiblePages.add(p);
+                enqueuePage(p, false);
+              } else {
+                nearVisiblePages.delete(p);
+              }
+            }
+          },
+          { root: stageEl, rootMargin: "700px 0px 900px 0px", threshold: 0.01 }
+        );
+
+        for (const slot of slotMap.values()) {
+          strictObserver.observe(slot);
+          nearObserver.observe(slot);
+        }
+      }
+
+      function rebuildStage(targetPage = currentPage) {
+        if (!pdfDoc) return;
+        disconnectObservers();
+        cancelActiveRender();
+        viewGen++;
+        renderQueue = [];
+        strictVisiblePages.clear();
+        nearVisiblePages.clear();
+        renderedPages.clear();
+
+        for (const slot of slotMap.values()) {
+          slot.querySelectorAll("canvas").forEach(releaseCanvas);
+        }
+        slotMap.clear();
+        pagesEl.innerHTML = "";
+
+        emptyEl.hidden = true;
+        pagesEl.hidden = false;
+
+        const target = Math.min(pdfDoc.numPages, Math.max(1, targetPage));
+        currentPage = target;
+
+        if (viewMode === "scroll") {
+          const frag = document.createDocumentFragment();
+          for (let p = 1; p <= pdfDoc.numPages; p++) {
+            const slot = createSlotElement(p);
+            slotMap.set(p, slot);
+            frag.appendChild(slot);
+          }
+          pagesEl.appendChild(frag);
+          suppressScrollSync = true;
+          updateControls();
+          setupObservers();
+
+          const slot = slotMap.get(target);
+          if (slot) {
+            const stageRect = stageEl.getBoundingClientRect();
+            const slotRect = slot.getBoundingClientRect();
+            stageEl.scrollTop = Math.max(0, stageEl.scrollTop + (slotRect.top - stageRect.top) - 10);
+          }
+          requestAnimationFrame(() => {
+            suppressScrollSync = false;
+            enqueueAround(target);
+          });
+        } else {
+          const slot = createSlotElement(target);
+          slotMap.set(target, slot);
+          pagesEl.appendChild(slot);
+          stageEl.scrollTop = 0;
+          updateControls();
+          enqueuePage(target, true);
+        }
+      }
+
+      function applyScale(newScale, { fitFlag = false, immediate = true } = {}) {
+        if (!pdfDoc) return;
+        const clamped = Math.min(3.0, Math.max(0.4, Number(newScale.toFixed(2))));
+        isFitWidth = fitFlag;
+        if (Math.abs(clamped - currentScale) < 0.005 && !fitFlag) return;
+
+        const prevH = Math.max(1, stageEl.scrollHeight);
+        const centerRatio = (stageEl.scrollTop + stageEl.clientHeight * 0.5) / prevH;
+
+        currentScale = clamped;
+        updateControls();
+        updateAllSlotSizes();
+
+        if (viewMode === "scroll") {
+          const nextH = Math.max(1, stageEl.scrollHeight);
+          stageEl.scrollTop = Math.max(0, centerRatio * nextH - stageEl.clientHeight * 0.5);
+        }
+
+        clearTimeout(zoomDebounceTimer);
+        if (immediate) {
+          refreshVisibleRenders();
+        } else {
+          zoomDebounceTimer = setTimeout(refreshVisibleRenders, 140);
         }
       }
 
       async function cleanupCurrentDoc() {
-        if (renderTask) {
-          try { renderTask.cancel(); } catch (_) {}
-          renderTask = null;
+        docGen++;
+        viewGen++;
+        disconnectObservers();
+        cancelActiveRender();
+        clearTimeout(zoomDebounceTimer);
+        renderQueue = [];
+        strictVisiblePages.clear();
+        nearVisiblePages.clear();
+        renderedPages.clear();
+        for (const slot of slotMap.values()) {
+          slot.querySelectorAll("canvas").forEach(releaseCanvas);
         }
+        slotMap.clear();
+        pagesEl.innerHTML = "";
+        pageBaseSizes.clear();
         if (loadingTask) {
           try { await loadingTask.destroy(); } catch (_) {}
           loadingTask = null;
@@ -1694,8 +2254,11 @@
           window.pdfjsLib.GlobalWorkerOptions.workerSrc = MOCHI_PDFJS_WORKER_URL;
 
           await cleanupCurrentDoc();
+          const myDocGen = docGen;
 
           const buffer = await file.arrayBuffer();
+          if (myDocGen !== docGen) return;
+
           const task = window.pdfjsLib.getDocument({
             data: new Uint8Array(buffer),
             isEvalSupported: false,
@@ -1704,26 +2267,34 @@
           });
           loadingTask = task;
           const loaded = await task.promise;
+          if (myDocGen !== docGen) {
+            try { await task.destroy(); } catch (_) {}
+            return;
+          }
 
           pdfDoc = loaded;
           storageKey = `mochi_pdf_state_${file.name}_${file.size}`;
           const saved = loadProgress(storageKey, pdfDoc.numPages);
-          currentPage = saved.page;
-          currentRotation = saved.rot;
-          currentScale = await computeFitScale(currentPage, currentRotation);
 
-          updateControls();
-          await renderPage(currentPage);
-          stageEl.scrollTop = 0;
+          // Đọc kích thước trang đầu để dựng khung cuộn dọc ngay lập tức mà không lag
+          const firstPage = await pdfDoc.getPage(1);
+          const vp0 = firstPage.getViewport({ scale: 1, rotation: 0 });
+          defaultPageInfo = { w: vp0.width, h: vp0.height, rotate: firstPage.rotate || 0 };
+          pageBaseSizes.set(1, defaultPageInfo);
+
+          currentRotation = saved.rot;
+          isFitWidth = true;
+          currentScale = await computeFitScale(saved.page, currentRotation);
+          rebuildStage(saved.page);
 
           if (saved.page > 1) {
-            setStatus(`Đã mở tiếp từ trang ${saved.page}/${pdfDoc.numPages}.`, false, 2600);
+            setStatus(`Đã mở tiếp từ trang ${saved.page}/${pdfDoc.numPages}.`, false, 2400);
           } else {
             setStatus("");
           }
         } catch (err) {
           await cleanupCurrentDoc();
-          canvas.hidden = true;
+          pagesEl.hidden = true;
           emptyEl.hidden = false;
           updateControls();
           if (err && err.name === "PasswordException") {
@@ -1734,12 +2305,21 @@
         }
       }
 
+      async function refitIfNeeded() {
+        if (!pdfDoc || modal.hidden || !isFitWidth) return;
+        const nextScale = await computeFitScale(currentPage, currentRotation);
+        if (Math.abs(nextScale - currentScale) >= 0.03) {
+          applyScale(nextScale, { fitFlag: true, immediate: true });
+        }
+      }
+
       function openModal() {
         prevBodyOverflow = document.body.style.overflow;
         document.body.style.overflow = "hidden";
         modal.hidden = false;
         openBtn.classList.add("is-open");
         closeBtn.focus({ preventScroll: true });
+        requestAnimationFrame(refitIfNeeded);
       }
 
       function closeModal() {
@@ -1761,58 +2341,65 @@
       });
 
       prevBtn.addEventListener("click", () => {
-        if (pdfDoc && currentPage > 1) {
-          renderPage(currentPage - 1);
-          stageEl.scrollTop = 0;
-        }
+        if (pdfDoc && currentPage > 1) scrollToPage(currentPage - 1, viewMode === "scroll" ? "smooth" : "auto");
       });
 
       nextBtn.addEventListener("click", () => {
-        if (pdfDoc && currentPage < pdfDoc.numPages) {
-          renderPage(currentPage + 1);
-          stageEl.scrollTop = 0;
-        }
+        if (pdfDoc && currentPage < pdfDoc.numPages) scrollToPage(currentPage + 1, viewMode === "scroll" ? "smooth" : "auto");
       });
 
       pageInput.addEventListener("change", () => {
         if (!pdfDoc) return;
         const target = parseInt(pageInput.value, 10);
         if (!Number.isNaN(target)) {
-          renderPage(target);
-          stageEl.scrollTop = 0;
+          scrollToPage(target, "auto");
         } else {
           pageInput.value = String(currentPage);
         }
       });
 
+      modeBtn.addEventListener("click", () => {
+        viewMode = viewMode === "scroll" ? "single" : "scroll";
+        try { localStorage.setItem(MODE_KEY, viewMode); } catch (_) {}
+        updateModeBtn();
+        if (pdfDoc) rebuildStage(currentPage);
+      });
+
+      qualityBtn.addEventListener("click", () => {
+        const nextIdx = (QUALITY_ORDER.indexOf(qualityMode) + 1) % QUALITY_ORDER.length;
+        qualityMode = QUALITY_ORDER[nextIdx];
+        try { localStorage.setItem(QUALITY_KEY, qualityMode); } catch (_) {}
+        updateQualityBtn();
+        if (pdfDoc) refreshVisibleRenders();
+      });
+
       zoomInBtn.addEventListener("click", () => {
-        if (!pdfDoc) return;
-        currentScale = Math.min(3.0, Number((currentScale + 0.2).toFixed(2)));
-        renderPage(currentPage);
+        if (pdfDoc) applyScale(currentScale + 0.2, { fitFlag: false, immediate: true });
       });
 
       zoomOutBtn.addEventListener("click", () => {
-        if (!pdfDoc) return;
-        currentScale = Math.max(0.4, Number((currentScale - 0.2).toFixed(2)));
-        renderPage(currentPage);
+        if (pdfDoc) applyScale(currentScale - 0.2, { fitFlag: false, immediate: true });
       });
 
       fitBtn.addEventListener("click", async () => {
         if (!pdfDoc) return;
-        currentScale = await computeFitScale(currentPage, currentRotation);
-        renderPage(currentPage);
+        const scale = await computeFitScale(currentPage, currentRotation);
+        applyScale(scale, { fitFlag: true, immediate: true });
       });
 
       rotateBtn.addEventListener("click", async () => {
         if (!pdfDoc) return;
         currentRotation = (currentRotation + 90) % 360;
-        currentScale = await computeFitScale(currentPage, currentRotation);
-        renderPage(currentPage);
+        saveProgressSoon();
+        if (isFitWidth) {
+          currentScale = await computeFitScale(currentPage, currentRotation);
+        }
+        rebuildStage(currentPage);
       });
 
       invertBtn.addEventListener("click", () => {
-        const next = !canvas.classList.contains("is-inverted");
-        canvas.classList.toggle("is-inverted", next);
+        const next = !pagesEl.classList.contains("is-inverted");
+        pagesEl.classList.toggle("is-inverted", next);
         invertBtn.classList.toggle("mochi-pdf-btn-active", next);
         try { localStorage.setItem(INVERT_KEY, next ? "1" : "0"); } catch (_) {}
       });
@@ -1821,58 +2408,82 @@
         const isFull = win.classList.toggle("is-full");
         modal.classList.toggle("is-full", isFull);
         fullBtn.classList.toggle("mochi-pdf-btn-active", isFull);
+        requestAnimationFrame(refitIfNeeded);
       });
 
-      // Zoom bằng Ctrl/Cmd + con lăn chuột trong khung đọc
-      stageEl.addEventListener("wheel", (e) => {
-        if (!pdfDoc || (!e.ctrlKey && !e.metaKey)) return;
-        e.preventDefault();
-        const delta = e.deltaY < 0 ? 0.15 : -0.15;
-        currentScale = Math.min(3.0, Math.max(0.4, Number((currentScale + delta).toFixed(2))));
-        renderPage(currentPage);
-      }, { passive: false });
+      // Đồng bộ số trang khi cuộn dọc (throttle theo rAF)
+      stageEl.addEventListener(
+        "scroll",
+        () => {
+          if (scrollRaf) return;
+          scrollRaf = requestAnimationFrame(() => {
+            scrollRaf = 0;
+            syncCurrentPageFromScroll();
+          });
+        },
+        { passive: true }
+      );
 
-      // Chặn phím tắt lọt xuống phần làm bài trắc nghiệm phía sau khi đang mở PDF
-      window.addEventListener("keydown", (e) => {
-        if (modal.hidden) return;
-        const isPageInput = e.target === pageInput;
+      // Zoom bằng Ctrl/Cmd + con lăn (chỉ debounce bước vẽ nét, co giãn khung tức thì)
+      stageEl.addEventListener(
+        "wheel",
+        (e) => {
+          if (!pdfDoc || (!e.ctrlKey && !e.metaKey)) return;
+          e.preventDefault();
+          const delta = e.deltaY < 0 ? 0.15 : -0.15;
+          applyScale(currentScale + delta, { fitFlag: false, immediate: false });
+        },
+        { passive: false }
+      );
 
-        if (e.key === "Escape") {
-          e.preventDefault();
-          e.stopImmediatePropagation();
-          closeModal();
-          return;
-        }
-        if (isPageInput) return;
+      // Tự co lại vừa chiều ngang khi xoay màn hình / thay đổi kích thước cửa sổ
+      if (typeof ResizeObserver === "function") {
+        resizeObserver = new ResizeObserver(() => {
+          clearTimeout(resizeTimer);
+          resizeTimer = setTimeout(refitIfNeeded, 180);
+        });
+        resizeObserver.observe(stageEl);
+      }
 
-        if (e.key === "ArrowLeft" && pdfDoc && currentPage > 1) {
-          e.preventDefault();
-          e.stopImmediatePropagation();
-          renderPage(currentPage - 1);
-          stageEl.scrollTop = 0;
-        } else if (e.key === "ArrowRight" && pdfDoc && currentPage < pdfDoc.numPages) {
-          e.preventDefault();
-          e.stopImmediatePropagation();
-          renderPage(currentPage + 1);
-          stageEl.scrollTop = 0;
-        } else if ((e.key === "+" || e.key === "=") && pdfDoc) {
-          e.preventDefault();
-          e.stopImmediatePropagation();
-          currentScale = Math.min(3.0, Number((currentScale + 0.2).toFixed(2)));
-          renderPage(currentPage);
-        } else if (e.key === "-" && pdfDoc) {
-          e.preventDefault();
-          e.stopImmediatePropagation();
-          currentScale = Math.max(0.4, Number((currentScale - 0.2).toFixed(2)));
-          renderPage(currentPage);
-        } else if ((e.key === "r" || e.key === "R") && pdfDoc) {
-          e.preventDefault();
-          e.stopImmediatePropagation();
-          rotateBtn.click();
-        }
-      }, true);
+      // Phím tắt (chặn lọt xuống phần làm bài trắc nghiệm phía sau; để nguyên ↑/↓ cuộn tự nhiên)
+      window.addEventListener(
+        "keydown",
+        (e) => {
+          if (modal.hidden) return;
+          if (e.key === "Escape") {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            closeModal();
+            return;
+          }
+          if (e.target === pageInput) return;
 
-      // Kéo thả file PDF trực tiếp vào vùng đọc
+          if (e.key === "ArrowLeft" && pdfDoc && currentPage > 1) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            scrollToPage(currentPage - 1, "auto");
+          } else if (e.key === "ArrowRight" && pdfDoc && currentPage < pdfDoc.numPages) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            scrollToPage(currentPage + 1, "auto");
+          } else if ((e.key === "+" || e.key === "=") && pdfDoc) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            applyScale(currentScale + 0.2, { fitFlag: false, immediate: true });
+          } else if (e.key === "-" && pdfDoc) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            applyScale(currentScale - 0.2, { fitFlag: false, immediate: true });
+          } else if ((e.key === "r" || e.key === "R") && pdfDoc) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            rotateBtn.click();
+          }
+        },
+        true
+      );
+
+      // Kéo thả file PDF
       stageEl.addEventListener("dragenter", (e) => {
         e.preventDefault();
         dragDepth++;
