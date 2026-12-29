@@ -484,6 +484,319 @@
       }
     }
   </style>
+
+  <!-- CSS TRÌNH ĐỌC FILE PDF THUẦN (ĐỒNG BỘ 2.5D JELLY + SÁNG/TỐI) -->
+  <style id="mochi-pdf-style">
+    /* Nút nằm cạnh tab Nhập đề / Làm bài nhưng dùng class riêng để không xung đột app.js */
+    .mochi-pdf-nav-btn {
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--cocoa-soft);
+      background: transparent;
+      border: 1.5px solid transparent;
+      border-radius: 12px;
+      padding: 7px 14px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: transform 0.22s var(--jelly-ease), box-shadow 0.18s ease, background 0.18s ease;
+    }
+    .mochi-pdf-nav-btn:hover {
+      color: var(--cocoa);
+      background: rgba(255, 255, 255, 0.55);
+      transform: translateY(-1px);
+    }
+    [data-theme="dark"] .mochi-pdf-nav-btn:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .mochi-pdf-nav-btn.is-open {
+      background: var(--matcha-bg);
+      color: #2f6b3f;
+      border-color: var(--matcha);
+      box-shadow: 0 3px 0 var(--matcha-border);
+    }
+    [data-theme="dark"] .mochi-pdf-nav-btn.is-open {
+      color: #a8e6b8;
+    }
+
+    #mochi-pdf-modal,
+    #mochi-pdf-modal * {
+      box-sizing: border-box;
+    }
+    .mochi-pdf-backdrop[hidden] {
+      display: none !important;
+    }
+    .mochi-pdf-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(45, 31, 24, 0.58);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .mochi-pdf-backdrop.is-full {
+      padding: 0;
+    }
+
+    .mochi-pdf-window {
+      width: min(1180px, 100%);
+      height: min(94vh, 960px);
+      background: var(--paper);
+      color: var(--cocoa);
+      border: 2px solid var(--paper-border);
+      border-radius: 24px;
+      box-shadow: 0 7px 0 var(--paper-depth), 0 22px 48px rgba(45, 31, 24, 0.34);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .mochi-pdf-window.is-full {
+      width: 100%;
+      height: 100%;
+      border-radius: 0;
+      border: none;
+      box-shadow: none;
+    }
+
+    .mochi-pdf-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      background: var(--paper);
+      border-bottom: 2px solid var(--paper-border);
+      font-size: 13px;
+    }
+    .mochi-pdf-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .mochi-pdf-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--cocoa);
+      background: var(--paper);
+      border: 2px solid var(--paper-border);
+      border-radius: 12px;
+      padding: 7px 10px;
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+      box-shadow: 0 3px 0 var(--paper-depth);
+      transition: transform 0.16s var(--jelly-ease), box-shadow 0.12s ease;
+    }
+    .mochi-pdf-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+    .mochi-pdf-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--paper-depth);
+    }
+    .mochi-pdf-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .mochi-pdf-btn-primary {
+      color: #ffffff;
+      background: linear-gradient(180deg, #ff93aa 0%, var(--pink) 100%);
+      border-color: var(--pink-deep);
+      box-shadow: 0 3px 0 var(--pink-deep);
+    }
+    .mochi-pdf-btn-primary:active:not(:disabled) {
+      box-shadow: 0 1px 0 var(--pink-deep);
+    }
+
+    .mochi-pdf-btn-active {
+      background: var(--matcha-bg);
+      border-color: var(--matcha);
+      color: #2f6b3f;
+      box-shadow: 0 3px 0 var(--matcha-border);
+    }
+    [data-theme="dark"] .mochi-pdf-btn-active {
+      color: #a8e6b8;
+    }
+
+    .mochi-pdf-btn-close {
+      background: var(--pink-soft);
+      border-color: #f3c6d1;
+      color: var(--pink-deep);
+      box-shadow: 0 3px 0 #e6b4c0;
+    }
+    [data-theme="dark"] .mochi-pdf-btn-close {
+      border-color: #6b3d48;
+      box-shadow: 0 3px 0 #26181c;
+    }
+
+    .mochi-pdf-filename {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--cocoa-soft);
+      max-width: 195px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      padding: 0 4px;
+    }
+
+    .mochi-pdf-pagebox {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--cocoa);
+    }
+    .mochi-pdf-pagebox input {
+      width: 50px;
+      text-align: center;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 5px 4px;
+      border-radius: 10px;
+      border: 2px solid var(--paper-border);
+      background: var(--bg-cream);
+      color: var(--cocoa);
+    }
+    .mochi-pdf-pagebox input:focus {
+      outline: none;
+      border-color: var(--pink);
+    }
+
+    .mochi-pdf-zoom {
+      min-width: 44px;
+      text-align: center;
+      font-size: 12.8px;
+      font-weight: 800;
+      color: var(--cocoa-soft);
+    }
+
+    .mochi-pdf-status[hidden] {
+      display: none !important;
+    }
+    .mochi-pdf-status {
+      padding: 7px 14px;
+      font-size: 12.8px;
+      font-weight: 700;
+      text-align: center;
+      background: var(--butter);
+      color: var(--cocoa);
+      border-bottom: 1.5px solid var(--paper-border);
+    }
+    .mochi-pdf-status.is-error {
+      background: var(--pink-soft);
+      color: #b83254;
+    }
+    [data-theme="dark"] .mochi-pdf-status.is-error {
+      color: #ff9cb2;
+    }
+
+    .mochi-pdf-stage {
+      flex: 1;
+      overflow: auto;
+      padding: 18px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: flex-start;
+      background-color: var(--bg-cream);
+      background-image: radial-gradient(var(--dot-color) 1.4px, transparent 1.4px);
+      background-size: 20px 20px;
+      touch-action: pan-x pan-y;
+      -webkit-overflow-scrolling: touch;
+    }
+    .mochi-pdf-stage.is-dragover {
+      outline: 3px dashed var(--pink);
+      outline-offset: -10px;
+      background-color: var(--pink-soft);
+    }
+
+    .mochi-pdf-empty[hidden],
+    .mochi-pdf-canvas[hidden] {
+      display: none !important;
+    }
+    .mochi-pdf-empty {
+      margin: auto;
+      max-width: 440px;
+      text-align: center;
+      color: var(--cocoa-soft);
+      padding: 28px 24px;
+      background: var(--paper);
+      border: 2px dashed var(--paper-border);
+      border-radius: 22px;
+      box-shadow: 0 4px 0 var(--paper-depth);
+    }
+    .mochi-pdf-empty-icon {
+      font-size: 40px;
+      margin-bottom: 8px;
+    }
+    .mochi-pdf-empty p {
+      margin: 0 0 6px;
+      font-size: 15px;
+      color: var(--cocoa);
+    }
+    .mochi-pdf-empty small {
+      display: block;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+
+    .mochi-pdf-canvas {
+      display: block;
+      margin: 0 auto;
+      flex-shrink: 0;
+      background: #ffffff;
+      border-radius: 10px;
+      box-shadow: 0 10px 26px rgba(74, 55, 45, 0.18);
+    }
+    .mochi-pdf-canvas.is-inverted {
+      filter: invert(0.88) hue-rotate(180deg);
+    }
+
+    @media (max-width: 720px) {
+      .mochi-pdf-nav-btn {
+        font-size: 13px;
+        padding: 6px 10px;
+      }
+      .mochi-pdf-backdrop {
+        padding: 6px;
+      }
+      .mochi-pdf-window {
+        height: 96vh;
+        border-radius: 18px;
+      }
+      .mochi-pdf-toolbar {
+        padding: 8px 10px;
+        gap: 6px;
+      }
+      .mochi-pdf-btn {
+        font-size: 12px;
+        padding: 6px 8px;
+      }
+      .mochi-pdf-filename {
+        max-width: 125px;
+      }
+      .mochi-pdf-stage {
+        padding: 10px;
+      }
+    }
+  </style>
 </head>
 <body>
   <header class="topbar no-print">
@@ -501,6 +814,7 @@
     <nav class="nav-seg">
       <button class="nav-seg-btn active" id="tab-up" onclick="setTab('upload')">📂 Nhập đề</button>
       <button class="nav-seg-btn" id="tab-qz" onclick="setTab('quiz')">📝 Làm bài</button>
+      <button type="button" class="mochi-pdf-nav-btn" id="mochi-pdf-open-btn" title="Mở trình đọc file PDF thuần">📖 Đọc PDF</button>
     </nav>
 
     <div class="top-actions">
@@ -783,15 +1097,81 @@
   <script src="/static/js/game-hub.js"></script>
   <script src="/static/js/cursor.js"></script>
 
+  <!-- CỬA SỔ TRÌNH ĐỌC FILE PDF THUẦN -->
+  <div id="mochi-pdf-modal" class="mochi-pdf-backdrop no-print" hidden role="dialog" aria-modal="true" aria-label="Trình đọc PDF">
+    <div id="mochi-pdf-window" class="mochi-pdf-window">
+      <div class="mochi-pdf-toolbar">
+        <div class="mochi-pdf-group">
+          <label class="mochi-pdf-btn mochi-pdf-btn-primary" for="mochi-pdf-file-in">📂 Chọn PDF</label>
+          <input id="mochi-pdf-file-in" type="file" accept="application/pdf,.pdf" hidden />
+          <span id="mochi-pdf-filename" class="mochi-pdf-filename" title="Chưa mở tài liệu">Chưa mở tài liệu</span>
+        </div>
+
+        <div class="mochi-pdf-group">
+          <button type="button" class="mochi-pdf-btn" id="mochi-pdf-prev-btn" disabled title="Trang trước (←)">◀</button>
+          <span class="mochi-pdf-pagebox">
+            <input id="mochi-pdf-page-in" type="number" min="1" value="1" disabled aria-label="Trang hiện tại" />
+            / <span id="mochi-pdf-page-count">0</span>
+          </span>
+          <button type="button" class="mochi-pdf-btn" id="mochi-pdf-next-btn" disabled title="Trang sau (→)">▶</button>
+        </div>
+
+        <div class="mochi-pdf-group">
+          <button type="button" class="mochi-pdf-btn" id="mochi-pdf-zoom-out-btn" disabled title="Thu nhỏ (-)">−</button>
+          <span id="mochi-pdf-zoom-label" class="mochi-pdf-zoom">100%</span>
+          <button type="button" class="mochi-pdf-btn" id="mochi-pdf-zoom-in-btn" disabled title="Phóng to (+)">+</button>
+          <button type="button" class="mochi-pdf-btn" id="mochi-pdf-fit-btn" disabled title="Vừa chiều ngang">Vừa ngang</button>
+          <button type="button" class="mochi-pdf-btn" id="mochi-pdf-rotate-btn" disabled title="Xoay 90° (R)">↻</button>
+          <button type="button" class="mochi-pdf-btn" id="mochi-pdf-invert-btn" title="Đảo màu trang để đọc ban đêm">🌓</button>
+          <button type="button" class="mochi-pdf-btn" id="mochi-pdf-full-btn" title="Phóng rộng / thu gọn khung đọc">⛶</button>
+          <button type="button" class="mochi-pdf-btn mochi-pdf-btn-close" id="mochi-pdf-close-btn" title="Đóng (Esc)">✕</button>
+        </div>
+      </div>
+
+      <div id="mochi-pdf-status" class="mochi-pdf-status" hidden></div>
+
+      <div id="mochi-pdf-stage" class="mochi-pdf-stage">
+        <div id="mochi-pdf-empty" class="mochi-pdf-empty">
+          <div class="mochi-pdf-empty-icon">📖</div>
+          <p><strong>Kéo thả file PDF vào đây</strong> hoặc bấm <em>Chọn PDF</em></p>
+          <small>
+            Đọc trực tiếp ngay trên máy (không tải lên server)<br />
+            Tự nhớ trang đang đọc &amp; góc xoay • Phím ← / → lật trang • Ctrl + cuộn để zoom • R xoay trang
+          </small>
+        </div>
+        <canvas id="mochi-pdf-canvas" class="mochi-pdf-canvas" hidden></canvas>
+      </div>
+    </div>
+  </div>
+
   <script>
     /* 1. TRÌNH ĐỌC FILE GIÁO TRÌNH NÂNG CẤP (ĐỌC NGAY TRÊN TRÌNH DUYỆT — KHÔNG GIỚI HẠN 4.5MB / KHÔNG TIMEOUT) */
+    const MOCHI_PDFJS_URL = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js";
+    const MOCHI_PDFJS_WORKER_URL = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
+    const MOCHI_PDFJS_CMAP_URL = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/";
+
     function loadExternalScript(src) {
       return new Promise((resolve, reject) => {
-        if (document.querySelector(`script[src="${src}"]`)) return resolve();
+        const existing = document.querySelector(`script[src="${src}"]`);
+        if (existing) {
+          if (existing.dataset.loaded === "1") return resolve();
+          existing.addEventListener("load", () => resolve(), { once: true });
+          existing.addEventListener("error", () => {
+            existing.remove();
+            reject(new Error("Không tải được thư viện đọc file."));
+          }, { once: true });
+          return;
+        }
         const s = document.createElement("script");
         s.src = src;
-        s.onload = resolve;
-        s.onerror = () => reject(new Error("Không tải được thư viện đọc file."));
+        s.onload = () => {
+          s.dataset.loaded = "1";
+          resolve();
+        };
+        s.onerror = () => {
+          s.remove();
+          reject(new Error("Không tải được thư viện đọc file."));
+        };
         document.head.appendChild(s);
       });
     }
@@ -805,13 +1185,17 @@
     }
 
     async function readPdfInBrowser(file, onProgress) {
-      await loadExternalScript("https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js");
+      await loadExternalScript(MOCHI_PDFJS_URL);
       if (!window.pdfjsLib) throw new Error("PDF.js chưa sẵn sàng.");
-      window.pdfjsLib.GlobalWorkerOptions.workerSrc =
-        "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = MOCHI_PDFJS_WORKER_URL;
 
       const arrayBuffer = await file.arrayBuffer();
-      const pdf = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      const pdf = await window.pdfjsLib.getDocument({
+        data: new Uint8Array(arrayBuffer),
+        isEvalSupported: false,
+        cMapUrl: MOCHI_PDFJS_CMAP_URL,
+        cMapPacked: true,
+      }).promise;
       const maxChars = 25000;
       let combined = "";
 
@@ -1120,6 +1504,397 @@
           triggerSpin(false);
         }
       }, 25000);
+    })();
+
+    /* 4. TRÌNH ĐỌC FILE PDF THUẦN (CHẠY TRỰC TIẾP TRÊN TRÌNH DUYỆT) */
+    (function () {
+      const openBtn = document.getElementById("mochi-pdf-open-btn");
+      const modal = document.getElementById("mochi-pdf-modal");
+      const win = document.getElementById("mochi-pdf-window");
+      const closeBtn = document.getElementById("mochi-pdf-close-btn");
+      const fileInput = document.getElementById("mochi-pdf-file-in");
+      const fileNameEl = document.getElementById("mochi-pdf-filename");
+      const prevBtn = document.getElementById("mochi-pdf-prev-btn");
+      const nextBtn = document.getElementById("mochi-pdf-next-btn");
+      const pageInput = document.getElementById("mochi-pdf-page-in");
+      const pageCountEl = document.getElementById("mochi-pdf-page-count");
+      const zoomOutBtn = document.getElementById("mochi-pdf-zoom-out-btn");
+      const zoomInBtn = document.getElementById("mochi-pdf-zoom-in-btn");
+      const fitBtn = document.getElementById("mochi-pdf-fit-btn");
+      const rotateBtn = document.getElementById("mochi-pdf-rotate-btn");
+      const invertBtn = document.getElementById("mochi-pdf-invert-btn");
+      const fullBtn = document.getElementById("mochi-pdf-full-btn");
+      const zoomLabel = document.getElementById("mochi-pdf-zoom-label");
+      const statusEl = document.getElementById("mochi-pdf-status");
+      const stageEl = document.getElementById("mochi-pdf-stage");
+      const emptyEl = document.getElementById("mochi-pdf-empty");
+      const canvas = document.getElementById("mochi-pdf-canvas");
+      const ctx = canvas ? canvas.getContext("2d") : null;
+
+      if (!openBtn || !modal || !win || !ctx) return;
+
+      const INVERT_KEY = "mochi_pdf_invert";
+      let pdfDoc = null;
+      let loadingTask = null;
+      let renderTask = null;
+      let renderSeq = 0;
+      let currentPage = 1;
+      let currentScale = 1.0;
+      let currentRotation = 0;
+      let storageKey = null;
+      let prevBodyOverflow = "";
+      let statusTimer = null;
+      let dragDepth = 0;
+
+      function setStatus(message, isError = false, autoHideMs = 0) {
+        clearTimeout(statusTimer);
+        if (!message) {
+          statusEl.hidden = true;
+          statusEl.textContent = "";
+          statusEl.classList.remove("is-error");
+          return;
+        }
+        statusEl.hidden = false;
+        statusEl.textContent = message;
+        statusEl.classList.toggle("is-error", isError);
+        if (autoHideMs > 0) {
+          statusTimer = setTimeout(() => setStatus(""), autoHideMs);
+        }
+      }
+
+      function applyInvertPref() {
+        let on = false;
+        try { on = localStorage.getItem(INVERT_KEY) === "1"; } catch (_) {}
+        canvas.classList.toggle("is-inverted", on);
+        invertBtn.classList.toggle("mochi-pdf-btn-active", on);
+      }
+
+      function updateControls() {
+        const hasDoc = Boolean(pdfDoc);
+        prevBtn.disabled = !hasDoc || currentPage <= 1;
+        nextBtn.disabled = !hasDoc || currentPage >= pdfDoc.numPages;
+        pageInput.disabled = !hasDoc;
+        zoomOutBtn.disabled = !hasDoc || currentScale <= 0.45;
+        zoomInBtn.disabled = !hasDoc || currentScale >= 2.95;
+        fitBtn.disabled = !hasDoc;
+        rotateBtn.disabled = !hasDoc;
+        pageInput.value = hasDoc ? String(currentPage) : "1";
+        pageInput.max = hasDoc ? String(pdfDoc.numPages) : "1";
+        pageCountEl.textContent = hasDoc ? String(pdfDoc.numPages) : "0";
+        zoomLabel.textContent = `${Math.round(currentScale * 100)}%`;
+      }
+
+      function saveProgress() {
+        if (!storageKey) return;
+        try {
+          localStorage.setItem(storageKey, JSON.stringify({ page: currentPage, rot: currentRotation }));
+        } catch (_) {}
+      }
+
+      function loadProgress(key, maxPages) {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(key) || "null");
+          if (parsed && typeof parsed === "object") {
+            const p = parseInt(parsed.page, 10);
+            const r = parseInt(parsed.rot, 10);
+            return {
+              page: Number.isInteger(p) && p >= 1 && p <= maxPages ? p : 1,
+              rot: [0, 90, 180, 270].includes(r) ? r : 0,
+            };
+          }
+        } catch (_) {}
+        return { page: 1, rot: 0 };
+      }
+
+      async function computeFitScale(pageNum, rotOffset) {
+        if (!pdfDoc) return 1.0;
+        const page = await pdfDoc.getPage(pageNum);
+        const totalRot = ((page.rotate || 0) + rotOffset) % 360;
+        const baseViewport = page.getViewport({ scale: 1, rotation: totalRot });
+        const stageStyle = getComputedStyle(stageEl);
+        const padX = parseFloat(stageStyle.paddingLeft) + parseFloat(stageStyle.paddingRight);
+        const availWidth = Math.max(240, stageEl.clientWidth - padX - 8);
+        const ratio = availWidth / baseViewport.width;
+        return Math.min(2.2, Math.max(0.5, Number(ratio.toFixed(2))));
+      }
+
+      async function renderPage(num) {
+        if (!pdfDoc) return;
+        const mySeq = ++renderSeq;
+        if (renderTask) {
+          try { renderTask.cancel(); } catch (_) {}
+          renderTask = null;
+        }
+
+        currentPage = Math.min(pdfDoc.numPages, Math.max(1, num));
+        updateControls();
+        saveProgress();
+
+        try {
+          const page = await pdfDoc.getPage(currentPage);
+          if (mySeq !== renderSeq || !pdfDoc) return;
+
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const totalRot = ((page.rotate || 0) + currentRotation) % 360;
+          const viewport = page.getViewport({ scale: currentScale, rotation: totalRot });
+
+          canvas.width = Math.floor(viewport.width * dpr);
+          canvas.height = Math.floor(viewport.height * dpr);
+          canvas.style.width = `${Math.floor(viewport.width)}px`;
+          canvas.style.height = `${Math.floor(viewport.height)}px`;
+
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
+          const transform = dpr !== 1 ? [dpr, 0, 0, dpr, 0, 0] : null;
+
+          emptyEl.hidden = true;
+          canvas.hidden = false;
+
+          const task = page.render({ canvasContext: ctx, viewport, transform });
+          renderTask = task;
+          await task.promise;
+
+          if (mySeq === renderSeq) {
+            renderTask = null;
+          }
+        } catch (err) {
+          if (err && err.name === "RenderingCancelledException") return;
+          setStatus("Không thể hiển thị trang này. Bạn thử bấm tải lại hoặc chọn file khác nhé.", true);
+        }
+      }
+
+      async function cleanupCurrentDoc() {
+        if (renderTask) {
+          try { renderTask.cancel(); } catch (_) {}
+          renderTask = null;
+        }
+        if (loadingTask) {
+          try { await loadingTask.destroy(); } catch (_) {}
+          loadingTask = null;
+        }
+        pdfDoc = null;
+      }
+
+      async function openPdfFile(file) {
+        if (!file) return;
+        const isPdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
+        if (!isPdf) {
+          setStatus("Vui lòng chọn đúng định dạng file .pdf nhé.", true);
+          return;
+        }
+
+        setStatus("Đang mở tài liệu PDF...");
+        fileNameEl.textContent = file.name;
+        fileNameEl.title = file.name;
+
+        try {
+          await loadExternalScript(MOCHI_PDFJS_URL);
+          if (!window.pdfjsLib) {
+            throw new Error("Không tải được thư viện PDF.js. Kiểm tra mạng Internet rồi thử lại nhé.");
+          }
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = MOCHI_PDFJS_WORKER_URL;
+
+          await cleanupCurrentDoc();
+
+          const buffer = await file.arrayBuffer();
+          const task = window.pdfjsLib.getDocument({
+            data: new Uint8Array(buffer),
+            isEvalSupported: false,
+            cMapUrl: MOCHI_PDFJS_CMAP_URL,
+            cMapPacked: true,
+          });
+          loadingTask = task;
+          const loaded = await task.promise;
+
+          pdfDoc = loaded;
+          storageKey = `mochi_pdf_state_${file.name}_${file.size}`;
+          const saved = loadProgress(storageKey, pdfDoc.numPages);
+          currentPage = saved.page;
+          currentRotation = saved.rot;
+          currentScale = await computeFitScale(currentPage, currentRotation);
+
+          updateControls();
+          await renderPage(currentPage);
+          stageEl.scrollTop = 0;
+
+          if (saved.page > 1) {
+            setStatus(`Đã mở tiếp từ trang ${saved.page}/${pdfDoc.numPages}.`, false, 2600);
+          } else {
+            setStatus("");
+          }
+        } catch (err) {
+          await cleanupCurrentDoc();
+          canvas.hidden = true;
+          emptyEl.hidden = false;
+          updateControls();
+          if (err && err.name === "PasswordException") {
+            setStatus("File PDF này có mật khẩu bảo vệ nên chưa mở được.", true);
+          } else {
+            setStatus((err && err.message) || "File PDF bị lỗi hoặc không đọc được.", true);
+          }
+        }
+      }
+
+      function openModal() {
+        prevBodyOverflow = document.body.style.overflow;
+        document.body.style.overflow = "hidden";
+        modal.hidden = false;
+        openBtn.classList.add("is-open");
+        closeBtn.focus({ preventScroll: true });
+      }
+
+      function closeModal() {
+        modal.hidden = true;
+        document.body.style.overflow = prevBodyOverflow;
+        openBtn.classList.remove("is-open");
+      }
+
+      openBtn.addEventListener("click", openModal);
+      closeBtn.addEventListener("click", closeModal);
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) closeModal();
+      });
+
+      fileInput.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (file) openPdfFile(file);
+        fileInput.value = "";
+      });
+
+      prevBtn.addEventListener("click", () => {
+        if (pdfDoc && currentPage > 1) {
+          renderPage(currentPage - 1);
+          stageEl.scrollTop = 0;
+        }
+      });
+
+      nextBtn.addEventListener("click", () => {
+        if (pdfDoc && currentPage < pdfDoc.numPages) {
+          renderPage(currentPage + 1);
+          stageEl.scrollTop = 0;
+        }
+      });
+
+      pageInput.addEventListener("change", () => {
+        if (!pdfDoc) return;
+        const target = parseInt(pageInput.value, 10);
+        if (!Number.isNaN(target)) {
+          renderPage(target);
+          stageEl.scrollTop = 0;
+        } else {
+          pageInput.value = String(currentPage);
+        }
+      });
+
+      zoomInBtn.addEventListener("click", () => {
+        if (!pdfDoc) return;
+        currentScale = Math.min(3.0, Number((currentScale + 0.2).toFixed(2)));
+        renderPage(currentPage);
+      });
+
+      zoomOutBtn.addEventListener("click", () => {
+        if (!pdfDoc) return;
+        currentScale = Math.max(0.4, Number((currentScale - 0.2).toFixed(2)));
+        renderPage(currentPage);
+      });
+
+      fitBtn.addEventListener("click", async () => {
+        if (!pdfDoc) return;
+        currentScale = await computeFitScale(currentPage, currentRotation);
+        renderPage(currentPage);
+      });
+
+      rotateBtn.addEventListener("click", async () => {
+        if (!pdfDoc) return;
+        currentRotation = (currentRotation + 90) % 360;
+        currentScale = await computeFitScale(currentPage, currentRotation);
+        renderPage(currentPage);
+      });
+
+      invertBtn.addEventListener("click", () => {
+        const next = !canvas.classList.contains("is-inverted");
+        canvas.classList.toggle("is-inverted", next);
+        invertBtn.classList.toggle("mochi-pdf-btn-active", next);
+        try { localStorage.setItem(INVERT_KEY, next ? "1" : "0"); } catch (_) {}
+      });
+
+      fullBtn.addEventListener("click", () => {
+        const isFull = win.classList.toggle("is-full");
+        modal.classList.toggle("is-full", isFull);
+        fullBtn.classList.toggle("mochi-pdf-btn-active", isFull);
+      });
+
+      // Zoom bằng Ctrl/Cmd + con lăn chuột trong khung đọc
+      stageEl.addEventListener("wheel", (e) => {
+        if (!pdfDoc || (!e.ctrlKey && !e.metaKey)) return;
+        e.preventDefault();
+        const delta = e.deltaY < 0 ? 0.15 : -0.15;
+        currentScale = Math.min(3.0, Math.max(0.4, Number((currentScale + delta).toFixed(2))));
+        renderPage(currentPage);
+      }, { passive: false });
+
+      // Chặn phím tắt lọt xuống phần làm bài trắc nghiệm phía sau khi đang mở PDF
+      window.addEventListener("keydown", (e) => {
+        if (modal.hidden) return;
+        const isPageInput = e.target === pageInput;
+
+        if (e.key === "Escape") {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          closeModal();
+          return;
+        }
+        if (isPageInput) return;
+
+        if (e.key === "ArrowLeft" && pdfDoc && currentPage > 1) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          renderPage(currentPage - 1);
+          stageEl.scrollTop = 0;
+        } else if (e.key === "ArrowRight" && pdfDoc && currentPage < pdfDoc.numPages) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          renderPage(currentPage + 1);
+          stageEl.scrollTop = 0;
+        } else if ((e.key === "+" || e.key === "=") && pdfDoc) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          currentScale = Math.min(3.0, Number((currentScale + 0.2).toFixed(2)));
+          renderPage(currentPage);
+        } else if (e.key === "-" && pdfDoc) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          currentScale = Math.max(0.4, Number((currentScale - 0.2).toFixed(2)));
+          renderPage(currentPage);
+        } else if ((e.key === "r" || e.key === "R") && pdfDoc) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          rotateBtn.click();
+        }
+      }, true);
+
+      // Kéo thả file PDF trực tiếp vào vùng đọc
+      stageEl.addEventListener("dragenter", (e) => {
+        e.preventDefault();
+        dragDepth++;
+        stageEl.classList.add("is-dragover");
+      });
+      stageEl.addEventListener("dragover", (e) => {
+        e.preventDefault();
+      });
+      stageEl.addEventListener("dragleave", () => {
+        dragDepth = Math.max(0, dragDepth - 1);
+        if (dragDepth === 0) stageEl.classList.remove("is-dragover");
+      });
+      stageEl.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dragDepth = 0;
+        stageEl.classList.remove("is-dragover");
+        const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (file) openPdfFile(file);
+      });
+
+      applyInvertPref();
+      updateControls();
     })();
   </script>
 </body>
